@@ -50,19 +50,25 @@ for t in "${sysFolders[@]}"; do
 done
 
 readarray -t filesArr < <(cat "${fpathTemp}" | sort )
-declare -i L=${#filesArr[@]}
-if ((L<=0)); then
+declare -ri nFileCount=${#filesArr[@]}
+if ((nFileCount<=0)); then
     exit 0
 fi
 
-printf "%s\n" filesArr
+declare -ri nDigitLen=${#nFileCount}
+let i=1
+for f in "${filesArr[@]}"; do
+    # https://stackoverflow.com/questions/73148822/bash-check-if-file-or-symlink-even-dangling-exists
+    printf "%0${nDigitLen}d -- %s\n" "${i}" "${f}"
+    ((i++))
+done
+
 echo "Pressing \"YESIDO\" will delete all the files found as listed above."
 echo "Pressing \"NO\" to abort the program here."
 if ! YesOrNoMenu; then
     exit 0
 fi
 
-L=${#L}
 let i=1
 for f in "${filesArr[@]}"; do
     # https://stackoverflow.com/questions/73148822/bash-check-if-file-or-symlink-even-dangling-exists
@@ -71,7 +77,7 @@ for f in "${filesArr[@]}"; do
         declare mvTargetFolder=$(dirname "${thisMvTargetFPath}")
         mkdir -p "${mvTargetFolder}"
         mv -f "${f}" "${thisMvTargetFPath}"
-        printf "%0${L}d -- %s\n" "${i}" "${f} \"${thisMvTargetFPath}\""
+        printf "%0${nDigitLen}d -- %s\n" "${i}" "${f} \"${thisMvTargetFPath}\""
     fi
     ((i++))
 done
