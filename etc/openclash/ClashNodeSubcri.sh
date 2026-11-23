@@ -1113,17 +1113,24 @@ function GetTitle() {
 
     # # aaaaaaaaaaaaa #
     if (( totalWidth < (zTitle +4) )); then
-        echo "${title}"
+        echo \# "${title}"
         return
     fi
 
-    local -ri half=$(( (totalWidth-zTitle) / 2 - 1))
-    local -ri half2=$(( totalWidth-half-1 ))
+    local -ri half=$(( (totalWidth-zTitle-4) / 2 ))
+    local -i half2=half
+    if (( (half+2+zTitle+2+half2) < totalWidth )); then ((half2++)); fi
     # https://stackoverflow.com/questions/5349718/how-can-i-repeat-a-character-in-bash
     local -r str=$(printf "%${half}s")
     local -r str2=$(printf "%${half2}s")
-    echo "${str// /#}" "${title}" "${str// /#}"
+    echo "${str// /#}"\# "${title}" \#"${str2// /#}"
 }
+# Test Case:
+#     GetTitle "H255-github.snakem982.txt" 60
+#     GetTitle "H266-github.free-nodes.yml" 60
+#     GetTitle "H255-github.snakem982.txtPPPPPPPPPPPPPPPPPPPPPPPPPPPPP56" 60
+#     GetTitle "H255-github.snakem982.txtPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP57" 60
+#     exit 0
 
 ###############################################################################
 ############################# function: _DEBUG ################################
