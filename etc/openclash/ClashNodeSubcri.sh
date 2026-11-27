@@ -100,7 +100,8 @@ declare -r -a existing_dirs=("${DIR0}/loop6.bak"
                              "${DATA_DIR}/original"
                              "${DATA_DIR}/slice"
                              "${DATA_DIR}/pass2subconverter"
-                             "${DATA_DIR}/filterout_snioff")
+                             "${DATA_DIR}/filterout_snioff"
+                             "${DIR0}/myamlbak")
 for dir in "${existing_dirs[@]}"; do mkdir -p "${dir}" &>/dev/null; done
 for dir in "${existing_dirs[@]}"; do
     if [ ! -d "${dir}" ]; then
@@ -555,6 +556,12 @@ cat "${DIR0}/${baseName}.etc_config_openclash.mutable" >> "${DIR0}/${baseName}.c
 mv -f "/etc/config/openclash" "/etc/config/openclash.$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S)" &>/dev/null
 cp -f "${DIR0}/${baseName}.cfg" "/etc/config/openclash" &>/dev/null
 
+###############################################################################
+fnameMostRecentYaml=$(ls "${DIR0}/config" -t | head -n 1)
+if ! [ -z "${fnameMostRecentYaml}" ]; then
+    cp -f "${DIR0}/config/fnameMostRecentYaml" "${DIR0}/myamlbak/fnameMostRecentYaml"
+fi
+
 tee_echo "Package redundant config Openclash files. Only 5 external files are left."
 ###############################################################################
 ## 打包多余的config openclash文件。外头只留5个 ################################
@@ -579,7 +586,7 @@ tee_echo "Restart Openclash."
 ###############################################################################
 ## 如果启动失败...fuckoffsnioff的细作都干过了，看起来Mihomo的订阅合并有毛病 ###
 ###############################################################################
-if ! pgrep -x "/etc/openclash/clash" &>/dev/null; then
+if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
     tee_echo "Perhaps there is an error with Mihomo's subscription merging"
 
     if    grep -q  'sni: off,'     "${DIR0}/config/${final1}.yaml" &>/dev/null \
@@ -602,8 +609,16 @@ if ! pgrep -x "/etc/openclash/clash" &>/dev/null; then
         tee_echo "Restarted it after fixing the configuration editing error."
     fi
 fi
-if ! pgrep -x "/etc/openclash/clash" &>/dev/null; then
-    tee_echo "Oh, startup failed."
+
+if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
+    tee_echo "After correcting the SNI, the startup still failed. Reverting to the old configuration now."
+    mv -f "${DIR0}/myamlbak/fnameMostRecentYaml" "${DIR0}/config/${final1}.yaml" &>/dev/null
+    sed -i '1i' /etc/config/openclash
+    /etc/init.d/openclash start
+fi
+
+if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
+    tee_echo "I restored the old configuration, but it still failed to start."
 fi
 
 tee_echo "Main program finishes running."
