@@ -467,43 +467,12 @@ for (( j=0; j<subsSize; j++ )); do
     declare beEdited=false
 
     if base64 --decode --ignore-garbage "${DATA_DIR}/pass2subconverter/${pass2subfname}" > "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null; then
-        # https://carets.app/zh/articles/yaml-bu-er-zhi-yes-no-on-off-true-false-yinhao
-        # https://stackoverflow.com/questions/1250079/how-to-escape-single-quotes-within-single-quoted-strings#
-        # - name: 🇺🇸230834 | ⚡️Telegram = t.me/L...
-        #   password: AIcYjw5Oc9Rrrr9SGDUBbBIC
-        #   port: 36712
-        #   server: 38.76.150.108
-        #   skip-cert-verify: true
-        #   sni: 'off'
-        #   tls: false
-        #   type: hysteria2
-        if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null; then
-            # https://www.baeldung.com/linux/single-quote-within-single-quoted-string
-            if    grep -q  'sni: off,'     "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
-               || grep -q $'sni: \'off\',' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
-               || grep -q  'sni: "off",'   "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
-               || grep -q  'sni: off$'     "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
-               || grep -q $'sni: \'off\'$' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
-               || grep -q  'sni: "off"$'   "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
-            ; then
-                mv -f "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-
-                sed -i -e  's/sni: off,/sni: fuck.off,/g'         "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-                sed -i -e $'s/sni: \'off\',/sni: \'fuck.off\',/g' "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-                sed -i -e  's/sni: "off",/sni: "fuck.off",/g'     "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-                sed -i -e  's/sni: off$/sni: fuck.off/g'          "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-                sed -i -e $'s/sni: \'off\'$/sni: \'fuck.off\'/g'  "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-                sed -i -e  's/sni: "off"$/sni: "fuck.off"/g'      "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-
-                beEdited=true
-            fi
-        else
-            if grep -q 'sni=off&' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null; then
-                sed -i -e 's/sni=off&/sni=fuck.off&/g' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null
-                base64 -w0 "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" > "${DATA_DIR}/filterout_snioff/${pass2subfname}"
-                beEdited=true
-            fi
-            rm -f "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null
+        if phuck_sni_error "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" "${DATA_DIR}/filterout_snioff/${pass2subfname}"; then
+            beEdited=true
+        fi
+    else
+        if phuck_sni_error "${DATA_DIR}/pass2subconverter/${pass2subfname}" "${DATA_DIR}/filterout_snioff/${pass2subfname}"; then
+            beEdited=true
         fi
     fi
 
@@ -1977,6 +1946,54 @@ function CombileSpacesAndTrimFile() {
 #   }
 #   afunc5 "$g5"
 #   #输出也是正确的，这说明只要变量是整形，计算算式还是会起效的
+
+###############################################################################
+######################## function: phuck_sni_error ############################
+###############################################################################
+function phuck_sni_error() {
+    local -r fpathPlaintext=$1
+    local -r fpathCorrected2=$2
+    # https://carets.app/zh/articles/yaml-bu-er-zhi-yes-no-on-off-true-false-yinhao
+    # https://stackoverflow.com/questions/1250079/how-to-escape-single-quotes-within-single-quoted-strings#
+    # - name: 🇺🇸230834 | ⚡️Telegram = t.me/L...
+    #   password: AIcYjw5Oc9Rrrr9SGDUBbBIC
+    #   port: 36712
+    #   server: 38.76.150.108
+    #   skip-cert-verify: true
+    #   sni: 'off'
+    #   tls: false
+    #   type: hysteria2
+    local beEdited=false
+    if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${fpathPlaintext}" &>/dev/null; then
+        # https://www.baeldung.com/linux/single-quote-within-single-quoted-string
+        if    grep -q  'sni: off,'     "${fpathPlaintext}" &>/dev/null \
+           || grep -q $'sni: \'off\',' "${fpathPlaintext}" &>/dev/null \
+           || grep -q  'sni: "off",'   "${fpathPlaintext}" &>/dev/null \
+           || grep -q  'sni: off$'     "${fpathPlaintext}" &>/dev/null \
+           || grep -q $'sni: \'off\'$' "${fpathPlaintext}" &>/dev/null \
+           || grep -q  'sni: "off"$'   "${fpathPlaintext}" &>/dev/null \
+        ; then
+            cp -f "${fpathPlaintext}" ${fpathCorrected2} &>/dev/null
+
+            sed -i -e  's/sni: off,/sni: fuck.off,/g'         ${fpathCorrected2} &>/dev/null
+            sed -i -e $'s/sni: \'off\',/sni: \'fuck.off\',/g' ${fpathCorrected2} &>/dev/null
+            sed -i -e  's/sni: "off",/sni: "fuck.off",/g'     ${fpathCorrected2} &>/dev/null
+            sed -i -e  's/sni: off$/sni: fuck.off/g'          ${fpathCorrected2} &>/dev/null
+            sed -i -e $'s/sni: \'off\'$/sni: \'fuck.off\'/g'  ${fpathCorrected2} &>/dev/null
+            sed -i -e  's/sni: "off"$/sni: "fuck.off"/g'      ${fpathCorrected2} &>/dev/null
+
+            beEdited=true
+        fi
+    else
+        if grep -q 'sni=off&' "${fpathPlaintext}" 2>/dev/null; then
+            sed -i -e 's/sni=off&/sni=fuck.off&/g' "${fpathPlaintext}" 2>/dev/null
+            base64 -w0 "${fpathPlaintext}" > ${fpathCorrected2}
+            beEdited=true
+        fi
+    fi
+
+    if $beEdited; then return 0; else return 1; fi
+}
 
 ###############################################################################
 ##################################### END #####################################
