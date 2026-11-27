@@ -465,45 +465,46 @@ for (( j=0; j<subsSize; j++ )); do
 
     # beEdited
     declare beEdited=false
-    # https://carets.app/zh/articles/yaml-bu-er-zhi-yes-no-on-off-true-false-yinhao
-    # https://stackoverflow.com/questions/1250079/how-to-escape-single-quotes-within-single-quoted-strings#
-    # - name: 🇺🇸230834 | ⚡️Telegram = t.me/L...
-    #   password: AIcYjw5Oc9Rrrr9SGDUBbBIC
-    #   port: 36712
-    #   server: 38.76.150.108
-    #   skip-cert-verify: true
-    #   sni: 'off'
-    #   tls: false
-    #   type: hysteria2
-    if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${DATA_DIR}/pass2subconverter/${pass2subfname}" &>/dev/null; then
-        # https://www.baeldung.com/linux/single-quote-within-single-quoted-string
-        if    grep -q  'sni: off,'     "${DATA_DIR}/pass2subconverter/${pass2subfname}" &>/dev/null \
-           || grep -q $'sni: \'off\',' "${DATA_DIR}/pass2subconverter/${pass2subfname}" &>/dev/null \
-           || grep -q  'sni: "off",'   "${DATA_DIR}/pass2subconverter/${pass2subfname}" &>/dev/null \
-           || grep -q  'sni: off$'     "${DATA_DIR}/pass2subconverter/${pass2subfname}" &>/dev/null \
-           || grep -q $'sni: \'off\'$' "${DATA_DIR}/pass2subconverter/${pass2subfname}" &>/dev/null \
-           || grep -q  'sni: "off"$'   "${DATA_DIR}/pass2subconverter/${pass2subfname}" &>/dev/null \
-        ; then
-            cp -f "${DATA_DIR}/pass2subconverter/${pass2subfname}" "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
 
-            sed -i -e  's/sni: off,/sni: fuck.off,/g'         "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-            sed -i -e $'s/sni: \'off\',/sni: \'fuck.off\',/g' "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-            sed -i -e  's/sni: "off",/sni: "fuck.off",/g'     "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-            sed -i -e  's/sni: off$/sni: fuck.off/g'          "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-            sed -i -e $'s/sni: \'off\'$/sni: \'fuck.off\'/g'  "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
-            sed -i -e  's/sni: "off"$/sni: "fuck.off"/g'      "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
+    if base64 --decode --ignore-garbage "${DATA_DIR}/pass2subconverter/${pass2subfname}" > "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null; then
+        # https://carets.app/zh/articles/yaml-bu-er-zhi-yes-no-on-off-true-false-yinhao
+        # https://stackoverflow.com/questions/1250079/how-to-escape-single-quotes-within-single-quoted-strings#
+        # - name: 🇺🇸230834 | ⚡️Telegram = t.me/L...
+        #   password: AIcYjw5Oc9Rrrr9SGDUBbBIC
+        #   port: 36712
+        #   server: 38.76.150.108
+        #   skip-cert-verify: true
+        #   sni: 'off'
+        #   tls: false
+        #   type: hysteria2
+        if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null; then
+            # https://www.baeldung.com/linux/single-quote-within-single-quoted-string
+            if    grep -q  'sni: off,'     "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
+               || grep -q $'sni: \'off\',' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
+               || grep -q  'sni: "off",'   "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
+               || grep -q  'sni: off$'     "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
+               || grep -q $'sni: \'off\'$' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
+               || grep -q  'sni: "off"$'   "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null \
+            ; then
+                mv -f "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
 
-            beEdited=true
-        fi
-    else
-        if base64 --decode --ignore-garbage "${DATA_DIR}/pass2subconverter/${pass2subfname}" > "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null; then
+                sed -i -e  's/sni: off,/sni: fuck.off,/g'         "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
+                sed -i -e $'s/sni: \'off\',/sni: \'fuck.off\',/g' "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
+                sed -i -e  's/sni: "off",/sni: "fuck.off",/g'     "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
+                sed -i -e  's/sni: off$/sni: fuck.off/g'          "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
+                sed -i -e $'s/sni: \'off\'$/sni: \'fuck.off\'/g'  "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
+                sed -i -e  's/sni: "off"$/sni: "fuck.off"/g'      "${DATA_DIR}/filterout_snioff/${pass2subfname}" &>/dev/null
+
+                beEdited=true
+            fi
+        else
             if grep -q 'sni=off&' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null; then
                 sed -i -e 's/sni=off&/sni=fuck.off&/g' "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null
                 base64 -w0 "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" > "${DATA_DIR}/filterout_snioff/${pass2subfname}"
                 beEdited=true
             fi
+            rm -f "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null
         fi
-        rm -f "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null
     fi
 
     if $beEdited; then
