@@ -270,7 +270,7 @@ fi
 
 rm -f "${DIR0}/${baseName}.loop"? &>/dev/null
 cp -f "${DIR0}/${baseName}.urls.constrict" "${DIR0}/${baseName}.loop1" &>/dev/null
-rm "${DIR0}/${baseName}.127.urls" &>/dev/null
+rm -f "${DIR0}/${baseName}.127.urls" &>/dev/null
 
 for (( i=1; i<=5; i++ )); do
     tee_echo "Loop${i}"
@@ -450,7 +450,7 @@ if (( subsSize <= 0 )); then
     singleton_clean_up 1
 fi
 
-rm "${DIR0}/${baseName}.snioff.urls" &>/dev/null
+rm -f "${DIR0}/${baseName}.snioff.urls" &>/dev/null
 for (( j=0; j<subsSize; j++ )); do
     # subscri
     declare subscri=${arrSubscri[$j]}
@@ -471,6 +471,7 @@ for (( j=0; j<subsSize; j++ )); do
             beEdited=true
         fi
     else
+        rm -f "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null
         if phuck_sni_error "${DATA_DIR}/pass2subconverter/${pass2subfname}" "${DATA_DIR}/filterout_snioff/${pass2subfname}"; then
             beEdited=true
         fi
