@@ -557,9 +557,9 @@ mv -f "/etc/config/openclash" "/etc/config/openclash.$(date -d @${TIMEBEGIN} +%Y
 cp -f "${DIR0}/${baseName}.cfg" "/etc/config/openclash" &>/dev/null
 
 ###############################################################################
-fnameMostRecentYaml=$(ls "${DIR0}/config" -t | head -n 1)
+declare fnameMostRecentYaml=$(ls "${DIR0}/config" -t | head -n 1)
 if ! [ -z "${fnameMostRecentYaml}" ]; then
-    cp -f "${DIR0}/config/fnameMostRecentYaml" "${DIR0}/myamlbak/fnameMostRecentYaml"
+    cp -f "${DIR0}/config/${fnameMostRecentYaml}" "${DIR0}/myamlbak/${fnameMostRecentYaml}"
 fi
 
 tee_echo "Package redundant config Openclash files. Only 5 external files are left."
@@ -612,7 +612,7 @@ fi
 
 if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
     tee_echo "After correcting the SNI, the startup still failed. Reverting to the old configuration now."
-    mv -f "${DIR0}/myamlbak/fnameMostRecentYaml" "${DIR0}/config/${final1}.yaml" &>/dev/null
+    mv -f "${DIR0}/myamlbak/${fnameMostRecentYaml}" "${DIR0}/config/${final1}.yaml" &>/dev/null
     sed -i '1i' /etc/config/openclash
     /etc/init.d/openclash start
 fi
