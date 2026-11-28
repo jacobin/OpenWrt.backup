@@ -639,10 +639,10 @@ function is_not_running () {
         local -r pid=$(cat ${F_PID})
         ASSERT "isdigit \"${pid}\"" "A PID must be a number."
         echo "${0} (PID: ${pid}) already running ..."
-        return 1
+        return $(false)
     else
         echo ${$} > ${F_PID}
-        return 0
+        return $(true)
     fi
 }
 
@@ -920,9 +920,9 @@ function LeapYear() {
     local -r year=$1
     ASSERT "isdigit \"${year}\"" "The \"${year}\" used to represent the year is not a number."
     if ( (( year%4==0 )) && (( year%100!=0 )) ) || (( year%400==0 )); then
-        return 0 # true
+        return $(true) # 0
     fi
-    return 1 # false
+    return $(false) # 1
 }
 
 ###############################################################################
@@ -948,9 +948,9 @@ function MonthDays() {
 function isdigit() {
     local -r str=$1
     if [[ ! $str =~ ^[0-9]+$ ]]; then
-        return 1
+        return $(false)
     fi
-    return 0
+    return $(true)
 }
 
 ###############################################################################
@@ -961,7 +961,7 @@ function is_valid_datetime() { # 20260123_102345
     local -r sDate=$1
 
     if [ ${#sDate} -ne 15 ];then
-        return 1
+        return $(false)
     fi
 
     local -r       YYYYMMDD=${sDate:0:8}
@@ -969,23 +969,23 @@ function is_valid_datetime() { # 20260123_102345
     local -r         hhmmss=${sDate:9:6}
 
     if [ ! "$CONNECTED_CHAR" == "_" ];then
-        return 1
+        return $(false)
     fi
 
     if ! isdigit ${YYYYMMDD}; then
-        return 1
+        return $(false)
     fi
 
     if ! isdigit ${hhmmss}; then
-        return 1
+        return $(false)
     fi
 
     if [ ${#YYYYMMDD} -ne 8 ];then
-        return 1
+        return $(false)
     fi
 
     if [ ${#hhmmss} -ne 6 ];then
-        return 1
+        return $(false)
     fi
 
     local -r   sYear=${sDate:0:4}
@@ -1004,27 +1004,27 @@ function is_valid_datetime() { # 20260123_102345
     local -ri nSecond=$((10#$sSecond))
 
     if ! { [ ${nMonth} -gt 0 -a ${nMonth} -le 12 ]; }; then
-        return 1
+        return $(false)
     fi
 
     local -ri nLastDayOfMonth=$(MonthDays ${nYear} ${nMonth})
     if (( ${nDay} <= 0 )) || (( ${nLastDayOfMonth} < ${nDay} )); then
-        return 1
+        return $(false)
     fi
 
     if (( ${nHour} < 0 )) || (( 23 < ${nHour} )); then
-        return 1
+        return $(false)
     fi
 
     if (( ${nMinute} < 0 )) || (( 59 < ${nMinute} )); then
-        return 1
+        return $(false)
     fi
 
     if (( ${nSecond} < 0 )) || (( 59 < ${nSecond} )); then
-        return 1
+        return $(false)
     fi
 
-    return 0
+    return $(true)
 }
 # # Example Usage:
 # function Testcase() {
@@ -1059,9 +1059,9 @@ function checkIP() {
     done
 
     if [[ $rc -eq 0 ]] ; then               # Make final determination.
-        return 0
+        return $(true)
     else
-        return 1
+        return $(false)
     fi
 }
 # -----------------------------------------------------------------------------
@@ -1094,7 +1094,7 @@ function trimstring() {
         size_after=${#s}
     done
     echo "${s}"
-    return 0
+    return $(true)
 }
 
 ###############################################################################
@@ -1108,7 +1108,7 @@ function tweezers_original_folder_name() {
     IFS="/" read -r -a my_array <<< "${url127}"
     IFS="$old_ifs"
     echo "${my_array[5]}"
-    return 0
+    return $(true)
 }
 
 ###############################################################################
@@ -1122,7 +1122,7 @@ function tweezers_pass2subconverter_fname() {
     IFS="/" read -r -a my_array <<< "${url127}"
     IFS="$old_ifs"
     echo "${my_array[6]}"
-    return 0
+    return $(true)
 }
 
 ###############################################################################
@@ -1571,9 +1571,9 @@ function fnIsCompliantFolders() {
     local -a arrLoop6Files=(${fpathFolder}.????????_??????)
     arrLoop6Files+=(${fpathFolder}.tar.gz)
     if [[ ${#arrLoop6Files[@]} -gt 0 ]]; then
-        return 0
+        return $(true)
     fi
-    return 1
+    return $(false)
 }
 
 ###############################################################################
@@ -1771,7 +1771,7 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
     ASSERT "isdigit \"${NN}\"" "This parameter must be a digit."
     ASSERT "(( 0 < NN ))" "The specified number of days must be greater than 0."
     ASSERT "[ -f ${sTableFPath} ]" "The specified table file must exist."
-    if ! (( 0 < $(get_file_size "$sTableFPath") )); then return 1; fi
+    if ! (( 0 < $(get_file_size "$sTableFPath") )); then return $(false); fi
 
     local -i j=-1 k=-1
 
@@ -1779,10 +1779,10 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
     local -a arrTableRec
     local -a arrTableRec_sorted_unique
     readarray -t arrTableRec < ${sTableFPath}
-    if ! (( 0 < ${#arrTableRec[@]} )); then return 1; fi
+    if ! (( 0 < ${#arrTableRec[@]} )); then return $(false); fi
     readarray -t arrTableRec_sorted_unique < <(printf "%s\n" "${arrTableRec[@]}" | sort -u)
     local -ri nRecords=${#arrTableRec_sorted_unique[@]}
-    if ! (( 0 < nRecords )); then return 1; fi
+    if ! (( 0 < nRecords )); then return $(false); fi
 
     # nNNdaysago, n1daysago
     local -ri nNow=TIMEBEGIN
@@ -1810,7 +1810,7 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
     reverse_array arrNNdatetime_
     reverse_array arrNNUrlName_
 
-    return 0
+    return $(true)
 }
 
 ###############################################################################
@@ -2020,8 +2020,8 @@ function phuck_sni_error() {
             beEdited=true
         fi
     fi
-
-    if $beEdited; then return 0; else return 1; fi
+    # https://stackoverflow.com/questions/5431909/returning-a-boolean-from-a-bash-function
+    if $beEdited; then return $(true); else return $(false); fi
 }
 
 ###############################################################################
