@@ -606,7 +606,7 @@ tee_echo "Restart Openclash."
 ###############################################################################
 ## 重启 openclash #############################################################
 ###############################################################################
-# "/etc/init.d/openclash" restart
+# "/etc/init.d/openclash" restart &>/dev/null
 /usr/share/openclash/openclash.sh &>/dev/null
 
 ###############################################################################
@@ -630,8 +630,8 @@ if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
         sed -i -e  's/sni: "off"$/sni: "fuck.off"/g'      "${DIR0}/config/${final1}.yaml" &>/dev/null
 
         tee_echo "Modify '/etc/config/openclash' to trigger a full restart of Mihomo."
-        sed -i '1i' /etc/config/openclash
-        /etc/init.d/openclash start
+        sed -i '1i' /etc/config/openclash &>/dev/null
+        /etc/init.d/openclash start &>/dev/null
         tee_echo "Restarted it after fixing the configuration editing error."
     fi
 fi
@@ -639,8 +639,8 @@ fi
 if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
     tee_echo "After correcting the SNI, the startup still failed. Reverting to the old configuration now."
     mv -f "${DIR0}/myamlbak/${fnameMostRecentYaml}" "${DIR0}/config/${final1}.yaml" &>/dev/null
-    sed -i '1i' /etc/config/openclash
-    /etc/init.d/openclash start
+    sed -i '1i' /etc/config/openclash &>/dev/null
+    /etc/init.d/openclash start &>/dev/null
 fi
 
 if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
