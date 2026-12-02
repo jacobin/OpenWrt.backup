@@ -764,7 +764,7 @@ function combine_subscri() {
         echo -e "\toption address '${CONVERTER}/sub?target=clashr"`
                 `"&config=ACL4SSR_Online_Full_AdblockPlus.ini&emoji=true"`
                 `"&list=false&udp=true&tfo=true&scv=true&fdn=true"`
-                `"&enable_filter=true&append_type=true"`
+                `"&enable_filter=true"`
                 `"&filter_script=function%20filter%28N%29%7Bif%28N.Type%3D%3D"`
                 `"%3D0%7C%7CN.Type%3D%3D%3D1%7C%7CN.Type%3D%3D%3D2%7C%7CN.Typ"`
                 `"e%3D%3D%3D4%7C%7CN.Type%3D%3D%3D6%7C%7CN.Type%3D%3D%3D7%7C%"`
@@ -788,7 +788,8 @@ function combine_subscri() {
                 `"4%E5%B7%9E%7C%E5%85%8D%E8%B4%B9%7C%E8%AE%A2%E9%98%85%7C%E8%"`
                 `"AE%A2%E9%98%85%E9%9A%8F%E6%97%B6%E4%BC%9A%E5%A4%B1%E6%95%88"`
                 `"%7C%E6%97%A5%E6%9C%9F%7C%E7%94%B5%E6%8A%A5%7C%E7%94%B5%E6%8"`
-                `"A%A5%E7%BE%A4%7CHTTP%7CHTTPS%7CSOCKS5%29&url=${url_uhttpd}'"\
+                `"A%A5%E7%BE%A4%7CHTTP%7CHTTPS%7CSOCKS5%7Cripaojiedian%7C%E6%"`
+                `"9C%BA%E5%9C%BA%E6%8E%A8%E8%8D%90%29&url=${url_uhttpd}'"\
                    >> ${fpathMuta}
         echo -e "" >> ${fpathMuta}
     done
