@@ -86,6 +86,7 @@ tee_echo "Check system integrity"
 declare -r -a cmds=("yq" "cat" "curl" "wget" "grep" "sed" "xargs" "sort" "uniq"
                     "tee" "mv" "rm" "cp" "awk" "base64" "ln" "flock" "date"
                     "ls" "cut" "expr" "gzip" "eval" "python" "file")
+declare cmd
 for cmd in "${cmds[@]}"; do
     if ! command -v ${cmd} &>/dev/null; then
         tee_echo "\tThe CLT ${cmd} is not installed on the system."
@@ -102,6 +103,7 @@ declare -r -a existing_dirs=("${DIR0}/loop6.bak"
                              "${DATA_DIR}/pass2subconverter"
                              "${DATA_DIR}/filterout_snioff"
                              "${DIR0}/myamlbak")
+declare dir
 for dir in "${existing_dirs[@]}"; do mkdir -p "${dir}" &>/dev/null; done
 for dir in "${existing_dirs[@]}"; do
     if [ ! -d "${dir}" ]; then
@@ -114,6 +116,7 @@ declare -r -a existing_files=("${DIR0}/${baseName}.urls"
                               "${DIR0}/${baseName}.etc_config_openclash.const"
                               "${DIR0}/${baseName}.sliceyaml.py"
                               "${DIR0}/${baseName}.SortCsvByFiled.py")
+declare fiLe
 for fiLe in "${existing_files[@]}"; do
     if [ ! -f "${fiLe}" ]; then
         tee_echo "\tFile \"${fiLe}\" not found!"
@@ -196,6 +199,7 @@ for (( j=0; j<subsSize; j++ )); do
 done
 
 declare -A uniqClashConfigNames=()
+declare ip
 for ip in "${clashConfigNames[@]}"; do uniqClashConfigNames[$ip]=0; done
 if (( ${#uniqClashConfigNames[@]} < ${#clashConfigNames[@]} )); then
     tee_echo "\tItems with counts (duplicates have count > 1):"
@@ -224,6 +228,7 @@ declare -r -a dnsServers=("211.136.192.6"
                           "211.138.180.3"
                           "211.136.192.6"
                           "211.136.20.203")
+declare dns
 for dns in "${dnsServers[@]}"; do
     if checkIP ${dns}; then
         directDns=${dns}
@@ -285,6 +290,7 @@ for (( i=1; i<=5; i++ )); do
     if (( subsSize <= 0 )); then break; fi
 
     let j=i+1
+    declare subscri
     for subscri in "${arrSubscri[@]}"; do
         # https://stackoverflow.com/questions/918886/how-do-i-split-a-string-on-a-delimiter-in-bash
         declare -a arrSplit=(${subscri//,/ })
@@ -354,6 +360,7 @@ for (( i=1; i<=5; i++ )); do
                 declare -a arrSliceYaml=()
                 readarray -t arrSliceYaml < <( python "${DIR0}/${baseName}.sliceyaml.py" "-i${targetDisasFPath}" "-o${DATA_DIR}/slice" "-f${fname}" -z${SLICE_SIZE} )
                 if (( ${#arrSliceYaml[@]} )) && [ -f "${DATA_DIR}/slice/${arrSliceYaml[0]}" ]; then
+                    declare aSlice
                     for aSlice in "${arrSliceYaml[@]}"; do
                         ASSERT "[ -f \"${DATA_DIR}/slice/${aSlice}\" ]" "File \"${DATA_DIR}/slice/${aSlice}\" that should exist does not exist"
                         echo "${WEB_SLIC_DAT}/${aSlice},${aSlice}" >> "${DIR0}/${baseName}.127.urls"
@@ -365,6 +372,7 @@ for (( i=1; i<=5; i++ )); do
                 declare -i fileNo=1
                 declare -a v2rayLines=()
                 readarray -t v2rayLines < <(cat "${targetDisasFPath}" | sort -u)
+                declare v2rayLine
                 for v2rayLine in "${v2rayLines[@]}"; do
                     v2rayLine=$(trimstring "${v2rayLine}")
                     if ! [[ ${v2rayLine} == \#* || ${v2rayLine} == "ss://"* ]]; then
@@ -400,6 +408,7 @@ if [ ${#arrSubscri[@]} -le 0 ]; then
     singleton_clean_up 1
 fi
 
+declare subscri
 for subscri in "${arrSubscri[@]}"; do
     declare -a arrSplit=(${subscri//,/ })
     fname=${arrSplit[1]}
@@ -1423,6 +1432,7 @@ function fnTableExtractPresent4NCDays() {
     # arrBucketNN
     local -a arrBucketNN
     local -ri nRecNNsize=${#arrNNUrlName[@]}
+    local -i j=-1
     for (( j=0; j<nRecNNsize; j++ )); do
         local -i nBucketIdx=$(( (arrNNdatetime[j]-nNNdaysago)/(24*60*60) ))
 		ASSERT "(( 0 <= nBucketIdx )) && (( nBucketIdx < NN ))" "The records obtained after filtering must all fall within the last 7 days."
@@ -1491,6 +1501,7 @@ function fnFile2Table() {
         ASSERT "is_valid_datetime \"${sLast15chars}\"" "The last 15 characters \"${sLast15chars}\" of the filename must be a date expression."
         local -a arrUrlNames
         readarray -t arrUrlNames < ${sFPath}
+        local aUrlName
         for aUrlName in "${arrUrlNames[@]}"; do
             echo "${sLast15chars} ${aUrlName}" >> "${sTableResultFPath}"
         done
@@ -1725,6 +1736,7 @@ function ArrayIntersect() {
 
     local -r l2=" ${array2[*]} "             # add framing blanks
     # https://stackoverflow.com/questions/8880603/loop-through-an-array-of-strings-in-bash
+    local item
     for item in "${array1[@]}"; do
         if [[ $l2 =~ " $item " ]] ; then  # use $item as regexp
             result+=($item)
@@ -1759,7 +1771,7 @@ function ArrayIntersect4element_contain_spaces() {
     ASSERT "! (( ${#result[@]} ))" "The array used to hold the returned data must initially be empty."
 
     local -A map
-
+    local item
     for item in "${array1[@]}"; do
         map["$item"]=1
     done
