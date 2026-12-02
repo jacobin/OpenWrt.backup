@@ -85,7 +85,7 @@ tee_echo "Check system integrity"
 ###############################################################################
 declare -r -a cmds=("yq" "cat" "curl" "wget" "grep" "sed" "xargs" "sort" "uniq"
                     "tee" "mv" "rm" "cp" "awk" "base64" "ln" "flock" "date"
-                    "ls" "cut" "expr" "gzip" "eval" "python")
+                    "ls" "cut" "expr" "gzip" "eval" "python" "file")
 for cmd in "${cmds[@]}"; do
     if ! command -v ${cmd} &>/dev/null; then
         tee_echo "\tThe CLT ${cmd} is not installed on the system."
@@ -337,13 +337,18 @@ for (( i=1; i<=5; i++ )); do
             # If the file is base64 encoded...
             rm -f "${DATA_DIR}/original/${fname}.base64decode.result" &>/dev/null
             if base64 --decode --ignore-garbage "${targetDisasFPath}" > "${DATA_DIR}/original/${fname}.base64decode.result" 2>/dev/null; then
-                # https://fabianlee.org/2024/06/22/yq-validate-yaml-syntax
-                targetDisasFPath="${DATA_DIR}/original/${fname}.base64decode.result"
+                declare attachmenttype=$(file -i "${DATA_DIR}/original/${fname}.base64decode.result" | cut -d' ' -f2)
+                if [[ "${attachmenttype}" == "text/plain;" ]]; then
+                    targetDisasFPath="${DATA_DIR}/original/${fname}.base64decode.result"
+                else
+                    rm -f "${DATA_DIR}/original/${fname}.base64decode.result" &>/dev/null
+                fi
             else
                 rm -f "${DATA_DIR}/original/${fname}.base64decode.result" &>/dev/null
             fi
 
             # If it is a YAML file format ...
+            # https://fabianlee.org/2024/06/22/yq-validate-yaml-syntax
             if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${targetDisasFPath}" &>/dev/null; then
                 # Slicing the node data of yaml
                 declare -a arrSliceYaml=()
@@ -404,9 +409,15 @@ for subscri in "${arrSubscri[@]}"; do
     ASSERT "[ -f \"${DATA_DIR}/${folderName}/${fname}\" ]" "File \"${DATA_DIR}/${folderName}/${fname}\" that should exist does not exist"
     rm -f "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null
     if base64 --decode --ignore-garbage "${DATA_DIR}/${folderName}/${fname}" > "${DATA_DIR}/${folderName}/${fname}.base64decode.result" 2>/dev/null; then
-        # https://fabianlee.org/2024/06/22/yq-validate-yaml-syntax
-        if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null; then
-            ln -sf "${DATA_DIR}/${folderName}/${fname}.base64decode.result" "${DATA_DIR}/pass2subconverter/${fname}" &>/dev/null
+        declare attachmenttype=$(file -i "${DATA_DIR}/${folderName}/${fname}.base64decode.result" | cut -d' ' -f2)
+        if [[ "${attachmenttype}" == "text/plain;" ]]; then
+            # https://fabianlee.org/2024/06/22/yq-validate-yaml-syntax
+            if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null; then
+                ln -sf "${DATA_DIR}/${folderName}/${fname}.base64decode.result" "${DATA_DIR}/pass2subconverter/${fname}" &>/dev/null
+            else
+                rm -f "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null
+                ln -sf "${DATA_DIR}/${folderName}/${fname}" "${DATA_DIR}/pass2subconverter/${fname}" &>/dev/null
+            fi
         else
             rm -f "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null
             ln -sf "${DATA_DIR}/${folderName}/${fname}" "${DATA_DIR}/pass2subconverter/${fname}" &>/dev/null
@@ -468,8 +479,14 @@ for (( j=0; j<subsSize; j++ )); do
     declare beEdited=false
 
     if base64 --decode --ignore-garbage "${DATA_DIR}/pass2subconverter/${pass2subfname}" > "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null; then
-        if phuck_sni_error "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" "${DATA_DIR}/filterout_snioff/${pass2subfname}"; then
-            beEdited=true
+        # https://unix.stackexchange.com/questions/172464/check-if-a-file-is-a-text-file-in-bash
+        declare attachmenttype=$(file -i "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" | cut -d' ' -f2)
+        if [[ "${attachmenttype}" == "text/plain;" ]]; then
+            if phuck_sni_error "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" "${DATA_DIR}/filterout_snioff/${pass2subfname}"; then
+                beEdited=true
+            fi
+        else
+            rm -f "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null
         fi
     else
         rm -f "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" &>/dev/null
