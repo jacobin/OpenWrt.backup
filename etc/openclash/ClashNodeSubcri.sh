@@ -1742,6 +1742,7 @@ function ArraySubtract() {
     local -n result_=$3
     ASSERT "! (( ${#result_[@]} ))" "The array used to hold the returned data must initially be empty."
     result_=("${array1_[@]}")
+    local i
     for i in "${array2_[@]}"; do
         result_=(${result_[@]//*$i*})
     done
