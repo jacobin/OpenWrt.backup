@@ -606,12 +606,15 @@ tee_echo "Restart Openclash."
 ###############################################################################
 ## 重启 openclash #############################################################
 ###############################################################################
+rm -f "${DIR0}/${final1}.yaml" &>/dev/null
 # "/etc/init.d/openclash" restart &>/dev/null
 /usr/share/openclash/openclash.sh &>/dev/null
 
 ###############################################################################
 ## 如果启动失败...fuckoffsnioff的细作都干过了，看起来Mihomo的订阅合并有毛病 ###
 ###############################################################################
+declare -i counter=0
+until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null; } || [ $counter -gt 10 ]; do sleep 1; ((counter++)); done
 if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
     tee_echo "Perhaps there is an error with Mihomo's subscription merging"
 
@@ -631,18 +634,22 @@ if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
 
         tee_echo "Modify '/etc/config/openclash' to trigger a full restart of Mihomo."
         sed -i '1i' /etc/config/openclash &>/dev/null
-        /etc/init.d/openclash start &>/dev/null
+        /etc/init.d/openclash start &>/dev/null && sleep 5
         tee_echo "Restarted it after fixing the configuration editing error."
     fi
 fi
 
+counter=0
+until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null; } || [ $counter -gt 10 ]; do sleep 1; ((counter++)); done
 if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
     tee_echo "After correcting the SNI, the startup still failed. Reverting to the old configuration now."
     mv -f "${DIR0}/myamlbak/${fnameMostRecentYaml}" "${DIR0}/config/${final1}.yaml" &>/dev/null
     sed -i '1i' /etc/config/openclash &>/dev/null
-    /etc/init.d/openclash start &>/dev/null
+    /etc/init.d/openclash start &>/dev/null && sleep 5
 fi
 
+counter=0
+until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null; } || [ $counter -gt 10 ]; do sleep 1; ((counter++)); done
 if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
     tee_echo "Restored the old configuration, but it still failed to start."
 fi
