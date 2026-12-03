@@ -644,7 +644,7 @@ if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
 fi
 
 if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
-    tee_echo "I restored the old configuration, but it still failed to start."
+    tee_echo "Restored the old configuration, but it still failed to start."
 fi
 
 tee_echo "Main program finishes running."
