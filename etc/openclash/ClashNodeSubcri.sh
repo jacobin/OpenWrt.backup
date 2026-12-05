@@ -625,6 +625,7 @@ if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_POR
     uci commit openclash
     tee_echo "Perhaps there is an error with Mihomo's subscription merging"
 
+    # https://www.baeldung.com/linux/single-quote-within-single-quoted-string
     if    grep -q  'sni: off,'     "${DIR0}/config/${final1}.yaml" &>/dev/null \
        || grep -q $'sni: \'off\',' "${DIR0}/config/${final1}.yaml" &>/dev/null \
        || grep -q  'sni: "off",'   "${DIR0}/config/${final1}.yaml" &>/dev/null \
