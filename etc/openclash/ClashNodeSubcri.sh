@@ -85,7 +85,7 @@ tee_echo "Check system integrity"
 ###############################################################################
 declare -r -a cmds=("yq" "cat" "curl" "wget" "grep" "sed" "xargs" "sort" "uniq"
                     "tee" "mv" "rm" "cp" "awk" "base64" "ln" "flock" "date"
-                    "ls" "cut" "expr" "gzip" "eval" "python" "file")
+                    "ls" "cut" "expr" "gzip" "eval" "python" "file" "nc" "uci")
 declare cmd
 for cmd in "${cmds[@]}"; do
     if ! command -v ${cmd} &>/dev/null; then
@@ -613,9 +613,16 @@ rm -f "${DIR0}/${final1}.yaml" &>/dev/null
 ###############################################################################
 ## 如果启动失败...fuckoffsnioff的细作都干过了，看起来Mihomo的订阅合并有毛病 ###
 ###############################################################################
+declare -ri OC_PORT=$(uci get "openclash.config.cn_port")
+ASSERT "isdigit \"${OC_PORT}\"" "The console port specified in the OpenClash configuration must be a digit."
 declare -i counter=0
-until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null; } || [ $counter -gt 10 ]; do sleep 1; ((counter++)); done
-if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
+# https://www.google.com/search?q=bash+%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97+%E7%BB%93%E5%90%88+%E6%98%AF%E4%B8%8D%E6%98%AF%E7%94%A8%E6%8B%AC%E5%8F%B7&pws=0&gl=us&gws_rd=cr
+tee_echo "Waiting for Clash to start"
+until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
+tee_echo "Stop waiting for Clash to start"
+if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_PORT}" ); }; then
+    uci set openclash.config.enable='1'
+    uci commit openclash
     tee_echo "Perhaps there is an error with Mihomo's subscription merging"
 
     if    grep -q  'sni: off,'     "${DIR0}/config/${final1}.yaml" &>/dev/null \
@@ -640,8 +647,12 @@ if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
 fi
 
 counter=0
-until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null; } || [ $counter -gt 10 ]; do sleep 1; ((counter++)); done
-if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
+tee_echo "Waiting for Clash to start"
+until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
+tee_echo "Stop waiting for Clash to start"
+if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_PORT}" ); }; then
+    uci set openclash.config.enable='1'
+    uci commit openclash
     tee_echo "After correcting the SNI, the startup still failed. Reverting to the old configuration now."
     mv -f "${DIR0}/myamlbak/${fnameMostRecentYaml}" "${DIR0}/config/${final1}.yaml" &>/dev/null
     sed -i '1i' /etc/config/openclash &>/dev/null
@@ -649,8 +660,12 @@ if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
 fi
 
 counter=0
-until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null; } || [ $counter -gt 10 ]; do sleep 1; ((counter++)); done
-if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
+tee_echo "Waiting for Clash to start"
+until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
+tee_echo "Stop waiting for Clash to start"
+if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_PORT}" ); }; then
+    uci set openclash.config.enable='1'
+    uci commit openclash
     tee_echo "Restored the old configuration, but it still failed to start."
 fi
 
@@ -2059,6 +2074,7 @@ function phuck_sni_error() {
             beEdited=true
         fi
     fi
+    if $beEdited; then tee_echo "\"${fpathPlaintext}\" to \"${fpathCorrected2}\""; fi
     # https://stackoverflow.com/questions/5431909/returning-a-boolean-from-a-bash-function
     if $beEdited; then return $(true); else return $(false); fi
 }
