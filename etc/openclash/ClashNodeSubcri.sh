@@ -625,12 +625,12 @@ if ! pgrep -x "${DIR0}/clash" &>/dev/null; then
        || grep -q $'sni: \'off\'$' "${DIR0}/config/${final1}.yaml" &>/dev/null \
        || grep -q  'sni: "off"$'   "${DIR0}/config/${final1}.yaml" &>/dev/null \
     ; then
-        sed -i -e  's/sni: off,/sni: fuck.off,/g'         "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e $'s/sni: \'off\',/sni: \'fuck.off\',/g' "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e  's/sni: "off",/sni: "fuck.off",/g'     "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e  's/sni: off$/sni: fuck.off/g'          "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e $'s/sni: \'off\'$/sni: \'fuck.off\'/g'  "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e  's/sni: "off"$/sni: "fuck.off"/g'      "${DIR0}/config/${final1}.yaml" &>/dev/null
+        sed -i -e  's/sni: off,/sni: fuck\.off,/g'         "${DIR0}/config/${final1}.yaml" &>/dev/null
+        sed -i -e $'s/sni: \'off\',/sni: \'fuck\.off\',/g' "${DIR0}/config/${final1}.yaml" &>/dev/null
+        sed -i -e  's/sni: "off",/sni: "fuck\.off",/g'     "${DIR0}/config/${final1}.yaml" &>/dev/null
+        sed -i -e  's/sni: off$/sni: fuck\.off/g'          "${DIR0}/config/${final1}.yaml" &>/dev/null
+        sed -i -e $'s/sni: \'off\'$/sni: \'fuck\.off\'/g'  "${DIR0}/config/${final1}.yaml" &>/dev/null
+        sed -i -e  's/sni: "off"$/sni: "fuck\.off"/g'      "${DIR0}/config/${final1}.yaml" &>/dev/null
 
         tee_echo "Modify '/etc/config/openclash' to trigger a full restart of Mihomo."
         sed -i '1i' /etc/config/openclash &>/dev/null
@@ -2043,12 +2043,12 @@ function phuck_sni_error() {
         ; then
             cp -f "${fpathPlaintext}" ${fpathCorrected2} &>/dev/null
 
-            sed -i -e  's/sni: off,/sni: fuck.off,/g'         ${fpathCorrected2} &>/dev/null
-            sed -i -e $'s/sni: \'off\',/sni: \'fuck.off\',/g' ${fpathCorrected2} &>/dev/null
-            sed -i -e  's/sni: "off",/sni: "fuck.off",/g'     ${fpathCorrected2} &>/dev/null
-            sed -i -e  's/sni: off$/sni: fuck.off/g'          ${fpathCorrected2} &>/dev/null
-            sed -i -e $'s/sni: \'off\'$/sni: \'fuck.off\'/g'  ${fpathCorrected2} &>/dev/null
-            sed -i -e  's/sni: "off"$/sni: "fuck.off"/g'      ${fpathCorrected2} &>/dev/null
+            sed -i -e  's/sni: off,/sni: fuck\.off,/g'         ${fpathCorrected2} &>/dev/null
+            sed -i -e $'s/sni: \'off\',/sni: \'fuck\.off\',/g' ${fpathCorrected2} &>/dev/null
+            sed -i -e  's/sni: "off",/sni: "fuck\.off",/g'     ${fpathCorrected2} &>/dev/null
+            sed -i -e  's/sni: off$/sni: fuck\.off/g'          ${fpathCorrected2} &>/dev/null
+            sed -i -e $'s/sni: \'off\'$/sni: \'fuck\.off\'/g'  ${fpathCorrected2} &>/dev/null
+            sed -i -e  's/sni: "off"$/sni: "fuck\.off"/g'      ${fpathCorrected2} &>/dev/null
 
             beEdited=true
         fi
