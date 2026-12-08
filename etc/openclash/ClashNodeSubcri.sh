@@ -1499,24 +1499,26 @@ function fnTableExtractPresent4NCDays() {
 #     20260830_043433 https://gitlab.com/free9999/ipupdate/-/raw/master/quick/3/config.yaml,H177-github.free9999-ChromeGo33.yaml
 #     20260830_043435 https://www.githubip.xyz/Alvin9999/pac2/master/quick/4/config.yaml,H178-github.Alvin9999-ChromeGo34.yaml
 function fnFile2Table() {
-    local -r sTarFPath=$1
+    local -r sTarFPath=$1 # such as: "${DIR0}/loop6.bak/${baseName}"
     local -r sTableResultFPath=$2
     [ -f "${sTableResultFPath}" ] || touch "${sTableResultFPath}"
     ASSERT "[ -f \"${sTableResultFPath}\" ]" "There cannot be a file at that location \"${sTableResultFPath}\"."
 
-    if [ -f "${sTarFPath}.tar.gz" ]; then
-        gzip -d "${sTarFPath}.tar.gz" &>/dev/null
-        ASSERT "[ ! -f \"${sTarFPath}.tar.gz\" ]" "Failed to unzip file \"${sTarFPath}.tar.gz\"."
-        tar x -v -f "${sTarFPath}.tar" -C "/" &>/dev/null
-        ASSERT "[ -f \"${sTarFPath}.tar\" ]" "tar's behavior towards file \"${sTarFPath}.tar\" does not meet expectations."
-        rm -f "${sTarFPath}.tar" &>/dev/null
-        ASSERT "[ ! -f \"${sTarFPath}.tar\" ]" "Delete file \"${sTarFPath}.tar\" failed."
+    if [ -f "${sTarFPath}.backup.loop6.tar.gz" ]; then
+        gzip -d "${sTarFPath}.backup.loop6.tar.gz" &>/dev/null
+        ASSERT "[ ! -f \"${sTarFPath}.backup.loop6.tar.gz\" ]" "Failed to unzip file \"${sTarFPath}.backup.loop6.tar.gz\"."
+        tar x -v -f "${sTarFPath}.backup.loop6.tar" -C "/" &>/dev/null
+        ASSERT "[ -f \"${sTarFPath}.backup.loop6.tar\" ]" "tar's behavior towards file \"${sTarFPath}.backup.loop6.tar\" does not meet expectations."
+        rm -f "${sTarFPath}.backup.loop6.tar" &>/dev/null
+        ASSERT "[ ! -f \"${sTarFPath}.backup.loop6.tar\" ]" "Delete file \"${sTarFPath}.backup.loop6.tar\" failed."
     fi
+
+    local -r fpathTemp=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).${FUNCNAME[0]}.XXXXXXXXXXXX")
 
     # arrFilepaths
     local -i j=-1
     local -a arrFilepaths
-    readarray -t arrFilepaths < <( ls -t -r -1 ${sTarFPath}.2???????_?????? 2>/dev/null )
+    readarray -t arrFilepaths < <( ls -t -r -1 ${sTarFPath}.loop6.2???????_?????? 2>/dev/null )
     local -ri nFPathCounts=${#arrFilepaths[@]}
     for (( j=0; j<nFPathCounts; j++ )); do
         local sFPath=${arrFilepaths[j]}
@@ -1525,12 +1527,16 @@ function fnFile2Table() {
         local sLast15chars=${sFPath: -15}
         ASSERT "is_valid_datetime \"${sLast15chars}\"" "The last 15 characters \"${sLast15chars}\" of the filename must be a date expression."
         local -a arrUrlNames
-        readarray -t arrUrlNames < ${sFPath}
+		# https://blog.bachi.net/?p=1715 <<Convert the line endings from DOS to UNIX format>>
+        tr -d '\r' < "${sFPath}" > "${fpathTemp}"
+        readarray -t arrUrlNames < "${fpathTemp}"
         local aUrlName
         for aUrlName in "${arrUrlNames[@]}"; do
             echo "${sLast15chars} ${aUrlName}" >> "${sTableResultFPath}"
         done
     done
+
+    rm -f "${fpathTemp}" &>/dev/null
 }
 
 ###############################################################################
@@ -1620,9 +1626,13 @@ function fnClashNodeSubcriUrlsSubtractDiscarded() {
 ###################### function: fnIsCompliantFolders #########################
 ###############################################################################
 function fnIsCompliantFolders() {
-    local -r fpathFolder="$1"
-    local -a arrLoop6Files=(${fpathFolder}.????????_??????)
-    arrLoop6Files+=(${fpathFolder}.tar.gz)
+    local -r fpathFolder=$1 # such as: "${DIR0}/loop6.bak"
+    local -a arrLoop6Files=()
+	# https://www.google.com/search?q=bash+%E6%8A%8A%E6%9F%90%E4%B8%AA%E7%9B%AE%E5%BD%95%E4%B8%8B+%E5%8C%B9%E9%85%8D%E7%9A%84+%E6%96%87%E4%BB%B6%E5%85%A8%E8%B7%AF%E5%BE%84%E5%90%8D+%E5%A1%9E%E5%88%B0+%E6%95%B0%E7%BB%84%E9%87%8C&pws=0&gl=us&gws_rd=cr
+    mapfile -d '' -t arrLoop6Files < <(find "$fpathFolder" -maxdepth 1 -type f -name "${baseName}.loop6.????????_??????" -print0)
+    if [ -f "${fpathFolder}/${baseName}.backup.loop6.tar.gz" ]; then
+        arrLoop6Files+=("${fpathFolder}/${baseName}.backup.loop6.tar.gz")
+    fi
     if [[ ${#arrLoop6Files[@]} -gt 0 ]]; then
         return $(true)
     fi
@@ -1681,10 +1691,10 @@ function fnFeedbackSubsystem() {
     local -a Link404Over7 LinkInactiveOver7 Link0sizeOver7
 
     # 3.1 loop6.bak/Link404Over7
-    if fnIsCompliantFolders "${DIR0}/loop6.bak/${baseName}.loop6"; then
+    if fnIsCompliantFolders "${DIR0}/loop6.bak"; then
         local fpathTmp=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
         fnFile2Table \
-            "${DIR0}/loop6.bak/${baseName}.loop6" \
+            "${DIR0}/loop6.bak/${baseName}" \
             "${fpathTmp}"
         fnTableExtractPresent4Last7consecutiveDays \
             "${fpathTmp}" \
