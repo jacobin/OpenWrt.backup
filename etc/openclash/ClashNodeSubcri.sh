@@ -28,7 +28,7 @@ declare -r baseName="${baseFNameExt%.*}"
 # https://breezetemple.github.io/2018/07/19/shell-flock/
 declare -r F_LOCK=/var/tmp/${baseName}.lock
 declare -r F_PID=/var/tmp/${baseName}.pid
-exec 3> ${F_LOCK}
+exec 3> "${F_LOCK}"
 
 ###############################################################################
 ## 全局变量 ###################################################################
@@ -88,7 +88,7 @@ declare -r -a cmds=("yq" "cat" "curl" "wget" "grep" "sed" "xargs" "sort" "uniq"
                     "ls" "cut" "expr" "gzip" "eval" "python" "file" "nc" "uci")
 declare cmd
 for cmd in "${cmds[@]}"; do
-    if ! command -v ${cmd} &>/dev/null; then
+    if ! command -v "${cmd}" &>/dev/null; then
         tee_echo "\tThe CLT ${cmd} is not installed on the system."
         singleton_clean_up 1
     fi
@@ -230,7 +230,7 @@ declare -r -a dnsServers=("211.136.192.6"
                           "211.136.20.203")
 declare dns
 for dns in "${dnsServers[@]}"; do
-    if checkIP ${dns}; then
+    if checkIP "${dns}"; then
         directDns=${dns}
         break;
     fi
@@ -299,16 +299,16 @@ for (( i=1; i<=5; i++ )); do
         fname=$(echo "${arrSplit[1]}" | xargs)      ; declare -r fname
         tobe_sliced=$(echo "${arrSplit[2]}" | xargs); declare -r tobe_sliced
 
-        tee_echo2 "$(GetTitle ${fname} 60)"
+        tee_echo2 "$(GetTitle "${fname}" 60)"
 
         if ! wget --no-check-certificate --spider "${url}" 2>/dev/null; then
-            echo ${url},${fname} >> "${DIR0}/${baseName}.loop$j"
+            echo "${url},${fname}" >> "${DIR0}/${baseName}.loop$j"
             continue
         fi
 
         wget --no-check-certificate --dns-timeout=10 --connect-timeout=10 --read-timeout=30 --tries=2 "${url}" -O"${DATA_DIR}/original/${fname}.tmp"
         if ! [[ $? -eq 0 && -f "${DATA_DIR}/original/${fname}.tmp" ]]; then
-            echo ${url},${fname} >> "${DIR0}/${baseName}.loop$j"
+            echo "${url},${fname}" >> "${DIR0}/${baseName}.loop$j"
             continue
         fi
 
@@ -600,7 +600,7 @@ tar_old_files "${DIR0}/config/config_yamls"  "${DIR0}/config/*.yaml." 0 1000
 ###############################################################################
 ## 避免使用了NNN.yaml们的旧文件（总有订阅通不过Openclash的检查） ##############
 ###############################################################################
-find ${DIR0}/config -maxdepth 1 -type f -regex '.*/[0-9]*$*.ya\?ml' -exec rm {} \;
+find "${DIR0}/config" -maxdepth 1 -type f -regex '.*/[0-9]*$*.ya\?ml' -exec rm {} \;
 
 tee_echo "Restart Openclash."
 ###############################################################################
@@ -685,12 +685,12 @@ exit 0
 function is_not_running () {
     if ! flock -xn 3
     then
-        local -r pid=$(cat ${F_PID})
+        local -r pid=$(cat "${F_PID}")
         ASSERT "isdigit \"${pid}\"" "A PID must be a number."
         echo "${0} (PID: ${pid}) already running ..."
         return 1
     else
-        echo ${$} > ${F_PID}
+        echo ${$} > "${F_PID}"
         return 0
     fi
 }
@@ -704,12 +704,12 @@ function singleton_clean_up() {
     local -ri seconds=total_seconds%60
     local -ri minutes=$(( (total_seconds / 60) % 60 ))
     local -ri hours=total_seconds/3600
-    printf -v formatted_string "%02d:%02d:%02d" $hours $minutes $seconds
-    tee_echo "\tEnd: $(date -d @${timeEnd} +%Y%m%d_%H%M%S), time escaped:${formatted_string}"
+    printf -v formatted_string "%02d:%02d:%02d" "$hours" "$minutes" "$seconds"
+    tee_echo "\tEnd: $(date -d @"${timeEnd}" +%Y%m%d_%H%M%S), time escaped:${formatted_string}"
     flock -u 3
     exec 4>&-
-    rm -f ${F_LOCK} &>/dev/null
-    rm -f ${F_PID} &>/dev/null
+    rm -f "${F_LOCK}" &>/dev/null
+    rm -f "${F_PID}" &>/dev/null
     exit "$1"
 }
 
@@ -738,7 +738,7 @@ function urlencode() {
 function get_file_size() {
     local -r filepath="$1"
     ASSERT "[ -f \"${filepath}\" ]" "You cannot request the size of a file named \"${filepath}\" that does not exist."
-    local -r size=$(wc -c < $filepath)
+    local -r size=$(wc -c < "$filepath")
     ASSERT "isdigit \"${size}\"" "The return value \"${size}\" is the file size, which should be a number."
     echo "$size"
 }
@@ -779,11 +779,11 @@ function combine_subscri() {
         arrGroup[${i}]="${resultOptName}"
 
         local fpathMuta="${DIR0}/${baseName}.etc_config_openclash.mutable"
-        echo -e "config config_subscribe"          >> ${fpathMuta}
-        echo -e "\toption sub_ua 'clash.meta'"     >> ${fpathMuta}
-        echo -e "\toption sub_convert '0'"         >> ${fpathMuta}
-        echo -e "\toption enabled '1'"             >> ${fpathMuta}
-        echo -e "\toption name '${resultOptName}'" >> ${fpathMuta}
+        echo -e "config config_subscribe"          >> "${fpathMuta}"
+        echo -e "\toption sub_ua 'clash.meta'"     >> "${fpathMuta}"
+        echo -e "\toption sub_convert '0'"         >> "${fpathMuta}"
+        echo -e "\toption enabled '1'"             >> "${fpathMuta}"
+        echo -e "\toption name '${resultOptName}'" >> "${fpathMuta}"
         echo -e "\toption address '${CONVERTER}/sub?target=clashr"`
                 `"&config=ACL4SSR_Online_Full_AdblockPlus.ini&emoji=true"`
                 `"&list=false&udp=true&tfo=true&scv=true&fdn=true"`
@@ -814,8 +814,8 @@ function combine_subscri() {
                 `"E5%8B%95%7C%E7%A7%BB%E5%8A%A8%7C%E4%B8%AD%E5%9C%8B%7C%E4%B8"`
                 `"%AD%E5%9B%BD%29"`
                 `"&url=${url_uhttpd}'"\
-                   >> ${fpathMuta}
-        echo -e "" >> ${fpathMuta}
+                   >> "${fpathMuta}"
+        echo -e "" >> "${fpathMuta}"
     done
 
     # https://askubuntu.com/questions/385528/how-to-increment-a-variable-in-bash
@@ -893,11 +893,11 @@ function tar_old_files() {
         ASSERT "[ ! -f \"${tarFPath}.tar\" ]" "Delete file \"${tarFPath}.tar\" failed."
     fi
 
-    local -r ListFPathTemp=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
+    local -r ListFPathTemp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX")
     local timemarkPattern=".2???????_??????"
     if [[ "${targetFPathMatchingPattern: -1}" == "." ]]; then timemarkPattern="2???????_??????"; fi
-    ls -t -r -1 ${targetFPathMatchingPattern}                    >"${ListFPathTemp}" 2>/dev/null
-    ls -t -r -1 ${targetFPathMatchingPattern}${timemarkPattern} >>"${ListFPathTemp}" 2>/dev/null
+    ls -t -r -1 "${targetFPathMatchingPattern}"                    >"${ListFPathTemp}" 2>/dev/null
+    ls -t -r -1 "${targetFPathMatchingPattern}${timemarkPattern}" >>"${ListFPathTemp}" 2>/dev/null
     CombileSpacesAndTrimFile "${ListFPathTemp}"
     # https://stackoverflow.com/questions/9964823/how-to-check-if-a-file-is-empty-in-bash
     if ! [ -s "${ListFPathTemp}" ]; then return; fi
@@ -913,7 +913,7 @@ function tar_old_files() {
     if (( coordB <= 0  )); then return; fi
     local -i coordA=bakSize-nReserve
     ASSERT "(( coordA <= coordB ))" "Error in input parameters for tar call"
-    local -r NowDatetime="$(date -d @${TIMEBEGIN} +'%Y%m%d_%H%M%S')"
+    local -r NowDatetime="$(date -d @"${TIMEBEGIN}" +'%Y%m%d_%H%M%S')"
     local -i j=-1
     for (( j=0; j<bakSize; j++ )); do
         local fpath=${arrOpenclashConfigBakup[$j]}
@@ -980,16 +980,16 @@ function LeapYear() {
 ######################### function: MonthDays #################################
 ###############################################################################
 function MonthDays() {
-    local -r year=$(expr $1 + 0) # 02 ==> 2
-    local -r month=$(expr $2 + 0)
+    local -r year=$(expr "$1" + 0) # 02 ==> 2
+    local -r month=$(expr "$2" + 0)
     ASSERT "isdigit \"${year}\" && isdigit \"${month}\" && (( 0 < month )) && (( month < 13 )) && (( 0 < year))" "The input year or month, \"${year}\" or \"${month}\", are not valid."
     local -ra Days=( 29 31 28 31 30 31 30 31 31 30 31 30 31 )
 
-    if (( 2==month )) && LeapYear $year; then
+    if (( 2==month )) && LeapYear "$year"; then
         month=0;
     fi
 
-    echo ${Days[$month]}
+    echo "${Days[$month]}"
 }
 
 ###############################################################################
@@ -1023,11 +1023,11 @@ function is_valid_datetime() { # 20260123_102345
         return 1
     fi
 
-    if ! isdigit ${YYYYMMDD}; then
+    if ! isdigit "${YYYYMMDD}"; then
         return 1
     fi
 
-    if ! isdigit ${hhmmss}; then
+    if ! isdigit "${hhmmss}"; then
         return 1
     fi
 
@@ -1054,11 +1054,11 @@ function is_valid_datetime() { # 20260123_102345
     local -ri nMinute=$((10#$sMinute))
     local -ri nSecond=$((10#$sSecond))
 
-    if ! { [ ${nMonth} -gt 0 -a ${nMonth} -le 12 ]; }; then
+    if ! { [ "${nMonth}" -gt 0 -a "${nMonth}" -le 12 ]; }; then
         return 1
     fi
 
-    local -ri nLastDayOfMonth=$(MonthDays ${nYear} ${nMonth})
+    local -ri nLastDayOfMonth=$(MonthDays "${nYear}" "${nMonth}")
     if (( ${nDay} <= 0 )) || (( ${nLastDayOfMonth} < ${nDay} )); then
         return 1
     fi
@@ -1099,7 +1099,7 @@ function checkIP() {
     local -i rc=-1
     ((count = 3))                           # Maximum number to try.
     while [[ $count -ne 0 ]] ; do
-        ping -c 1 $ip  &>/dev/null          # Try once.
+        ping -c 1 "$ip"  &>/dev/null          # Try once.
         rc=$?
         if [[ $rc -eq 0 ]] ; then
             ((count = 1))                   # If okay, flag loop exit.
@@ -1138,7 +1138,7 @@ function trimstring() {
     local s="${1}"
     local -i size_before=${#s}
     local -i size_after=0
-    while [ ${size_before} -ne ${size_after} ]; do
+    while [ "${size_before}" -ne "${size_after}" ]; do
         size_before=${#s}
         s="${s#[[:space:]]}"
         s="${s%[[:space:]]}"
@@ -1341,7 +1341,7 @@ function fnTableExtractPresent4Last7consecutiveDays() {
 
     # nNNdaysago
     local -ri nNow=TIMEBEGIN
-    local -ri nTodayYYYYmmdd=$( date -d "$( date -d @${TIMEBEGIN} '+%F' )" +%s )
+    local -ri nTodayYYYYmmdd=$( date -d "$( date -d @"${TIMEBEGIN}" '+%F' )" +%s )
     local -ri nNNdaysago=$(( nNow-(NN*24*60*60)-(nNow-nTodayYYYYmmdd) )) # Today doesn't count.
 
     # arrBucketNN
@@ -1398,7 +1398,7 @@ function fnTableExtractPresent4Last7Days() {
 
     # nNNdaysago
     local -ri nNow=TIMEBEGIN
-    local -ri nTodayYYYYmmdd=$( date -d "$( date -d @${TIMEBEGIN} '+%F' )" +%s )
+    local -ri nTodayYYYYmmdd=$( date -d "$( date -d @"${TIMEBEGIN}" '+%F' )" +%s )
     local -ri nNNdaysago=$(( nNow-(NN*24*60*60)-(nNow-nTodayYYYYmmdd) )) # Today doesn't count.
 
     # arrBucketNN
@@ -1451,7 +1451,7 @@ function fnTableExtractPresent4NCDays() {
 
     # nNNdaysago
     local -ri nNow=TIMEBEGIN
-    local -ri nTodayYYYYmmdd=$( date -d "$( date -d @${TIMEBEGIN} '+%F' )" +%s )
+    local -ri nTodayYYYYmmdd=$( date -d "$( date -d @"${TIMEBEGIN}" '+%F' )" +%s )
     local -ri nNNdaysago=$(( nNow-(NN*24*60*60)-(nNow-nTodayYYYYmmdd) )) # Today doesn't count.
 
     # arrBucketNN
@@ -1513,12 +1513,12 @@ function fnFile2Table() {
         ASSERT "[ ! -f \"${sTarFPath}.backup.loop6.tar\" ]" "Delete file \"${sTarFPath}.backup.loop6.tar\" failed."
     fi
 
-    local -r fpathTemp=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).${FUNCNAME[0]}.XXXXXXXXXXXX")
+    local -r fpathTemp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX")
 
     # arrFilepaths
     local -i j=-1
     local -a arrFilepaths
-    readarray -t arrFilepaths < <( ls -t -r -1 ${sTarFPath}.loop6.2???????_?????? 2>/dev/null )
+    readarray -t arrFilepaths < <( ls -t -r -1 "${sTarFPath}".loop6.2???????_?????? 2>/dev/null )
     local -ri nFPathCounts=${#arrFilepaths[@]}
     for (( j=0; j<nFPathCounts; j++ )); do
         local sFPath=${arrFilepaths[j]}
@@ -1555,11 +1555,11 @@ function fnAddDatetimeMarkAndAppend2Eof() {
     fi
 
     # sDatetime <== ticks
-    local -r sDatetime=$(date -d @${ticks} +"%Y%m%d_%H%M%S")
+    local -r sDatetime=$(date -d @"${ticks}" +"%Y%m%d_%H%M%S")
 
     local -i j=-1
     for (( j=0; j<${#arrUrlNameSlice[@]}; j++ )); do
-        echo ${sDatetime} ${arrUrlNameSlice[j]} >> "${fpath}"
+        echo "${sDatetime} ${arrUrlNameSlice[j]}" >> "${fpath}"
     done
 }
 
@@ -1665,7 +1665,7 @@ function fnFeedbackSubsystem() {
         fnTableExtractPresent4Last7Days \
             "${DIR0}/${baseName}.urls.db.LinkDiscard" \
             LinkDiscardOld \
-            ${NN}
+            "${NN}"
 
         # 2.2 arrSubscri
         if (( ${#LinkDiscardOld[@]} )); then
@@ -1692,14 +1692,14 @@ function fnFeedbackSubsystem() {
 
     # 3.1 loop6.bak/Link404Over7
     if fnIsCompliantFolders "${DIR0}/loop6.bak"; then
-        fpathTmp=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX"); local -r fpathTmp
+        fpathTmp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX"); local -r fpathTmp
         fnFile2Table \
             "${DIR0}/loop6.bak/${baseName}" \
             "${fpathTmp}"
         fnTableExtractPresent4Last7consecutiveDays \
             "${fpathTmp}" \
             Link404Over7 \
-            ${NN}
+            "${NN}"
         rm -f "${fpathTmp}" &>/dev/null
     fi
     fnAddDatetimeMarkAndAppend2Eof Link404Over7 "${DIR0}/${baseName}.urls.db.Link404Over7"
@@ -1709,7 +1709,7 @@ function fnFeedbackSubsystem() {
         fnTableExtractPresent4Last7consecutiveDays \
             "${DIR0}/${baseName}.oldsubs" \
             LinkInactiveOver7 \
-            ${NN}
+            "${NN}"
     fi
     fnAddDatetimeMarkAndAppend2Eof LinkInactiveOver7 "${DIR0}/${baseName}.urls.db.LinkInactiveOver7"
 
@@ -1718,7 +1718,7 @@ function fnFeedbackSubsystem() {
         fnTableExtractPresent4Last7consecutiveDays \
             "${DIR0}/${baseName}.0size" \
             Link0sizeOver7 \
-            ${NN}
+            "${NN}"
     fi
     fnAddDatetimeMarkAndAppend2Eof Link0sizeOver7 "${DIR0}/${baseName}.urls.db.Link0sizeOver7"
 
@@ -1754,7 +1754,7 @@ function trans2stddatetimestring() {
     local -r s="$1"
     ASSERT "((15 <= ${#s}))" "trans2stddatetimestring() cannot accept strings shorter than 15."
     local -r sDatetime="${s:0:4}-${s:4:2}-${s:6:2} ${s:9:2}:${s:11:2}:${s:13:2}"
-    echo ${sDatetime}
+    echo "${sDatetime}"
 }
 
 ###############################################################################
@@ -1843,7 +1843,7 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
     # arrTableRec_sorted_unique
     local -a arrTableRec
     local -a arrTableRec_sorted_unique
-    readarray -t arrTableRec < ${sTableFPath}
+    readarray -t arrTableRec < "${sTableFPath}"
     if ! (( 0 < ${#arrTableRec[@]} )); then return 1; fi
     readarray -t arrTableRec_sorted_unique < <(printf "%s\n" "${arrTableRec[@]}" | sort -u)
     local -ri nRecords=${#arrTableRec_sorted_unique[@]}
@@ -1851,7 +1851,7 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
 
     # nNNdaysago, n1daysago
     local -ri nNow=TIMEBEGIN
-    local -ri nTodayYYYYmmdd=$( date -d "$( date -d @${TIMEBEGIN} '+%F' )" +%s )
+    local -ri nTodayYYYYmmdd=$( date -d "$( date -d @"${TIMEBEGIN}" '+%F' )" +%s )
     local -ri nNNdaysago=$(( nNow-(NN*24*60*60)-(nNow-nTodayYYYYmmdd) )) # Today doesn't count.
     local -ri n1daysago=$(( nNow-(nNow-nTodayYYYYmmdd) ))
 
@@ -1887,7 +1887,7 @@ function print_yyyyMMddHHmmss_urlNameSlice() {
     local -i i=-1
     local -i nArrSize=${#arrNNdatetime_[@]}
     for (( i = 0; i < nArrSize; i++)); do
-        sDatetime=$(date -d @${arrNNdatetime_[i]} +"%Y-%m-%d %H:%M:%S")
+        sDatetime=$(date -d @"${arrNNdatetime_[i]}" +"%Y-%m-%d %H:%M:%S")
         printf "%s %s\n" "$sDatetime" "${arrNNUrlName_[i]}"
     done
 }
@@ -1898,7 +1898,7 @@ function print_yyyyMMddHHmmss_urlNameSlice() {
 # https://unix.stackexchange.com/questions/102008/how-do-i-trim-leading-and-trailing-whitespace-from-each-line-of-some-output
 function CombileSpacesAndTrimFile() {
     local fpath="$1"
-    local -r tmpfpath=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
+    local -r tmpfpath=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX")
     cat "${fpath}" | awk 'NF{$1=$1;print}' > "${tmpfpath}"
     mv -f "${tmpfpath}" "${fpath}" &>/dev/null
 }
@@ -2067,21 +2067,21 @@ function phuck_sni_error() {
            || grep -q $'sni: \'off\'$' "${fpathPlaintext}" &>/dev/null \
            || grep -q  'sni: "off"$'   "${fpathPlaintext}" &>/dev/null \
         ; then
-            cp -f "${fpathPlaintext}" ${fpathCorrected2} &>/dev/null
+            cp -f "${fpathPlaintext}" "${fpathCorrected2}" &>/dev/null
 
-            sed -i -e  's/sni: off,/sni: fuck\.off,/g'         ${fpathCorrected2} &>/dev/null
-            sed -i -e $'s/sni: \'off\',/sni: \'fuck\.off\',/g' ${fpathCorrected2} &>/dev/null
-            sed -i -e  's/sni: "off",/sni: "fuck\.off",/g'     ${fpathCorrected2} &>/dev/null
-            sed -i -e  's/sni: off$/sni: fuck\.off/g'          ${fpathCorrected2} &>/dev/null
-            sed -i -e $'s/sni: \'off\'$/sni: \'fuck\.off\'/g'  ${fpathCorrected2} &>/dev/null
-            sed -i -e  's/sni: "off"$/sni: "fuck\.off"/g'      ${fpathCorrected2} &>/dev/null
+            sed -i -e  's/sni: off,/sni: fuck\.off,/g'         "${fpathCorrected2}" &>/dev/null
+            sed -i -e $'s/sni: \'off\',/sni: \'fuck\.off\',/g' "${fpathCorrected2}" &>/dev/null
+            sed -i -e  's/sni: "off",/sni: "fuck\.off",/g'     "${fpathCorrected2}" &>/dev/null
+            sed -i -e  's/sni: off$/sni: fuck\.off/g'          "${fpathCorrected2}" &>/dev/null
+            sed -i -e $'s/sni: \'off\'$/sni: \'fuck\.off\'/g'  "${fpathCorrected2}" &>/dev/null
+            sed -i -e  's/sni: "off"$/sni: "fuck\.off"/g'      "${fpathCorrected2}" &>/dev/null
 
             beEdited=true
         fi
     else
         if grep -q 'sni=off&' "${fpathPlaintext}" 2>/dev/null; then
             sed -i -e 's/sni=off&/sni=fuck.off&/g' "${fpathPlaintext}" 2>/dev/null
-            base64 -w0 "${fpathPlaintext}" > ${fpathCorrected2}
+            base64 -w0 "${fpathPlaintext}" > "${fpathCorrected2}"
             beEdited=true
         fi
     fi
