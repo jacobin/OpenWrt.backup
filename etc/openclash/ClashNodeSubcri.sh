@@ -18,7 +18,7 @@
 ## baseName ###################################################################
 ###############################################################################
 # https://stackoverflow.com/questions/2664740/extract-file-basename-without-path-and-extension-in-bash
-declare -r baseFNameExt=$(basename "$0")
+baseFNameExt=$(basename "$0"); declare -r baseFNameExt
 declare -r baseName="${baseFNameExt%.*}"
 
 ###############################################################################
@@ -35,7 +35,7 @@ exec 3> ${F_LOCK}
 ###############################################################################
 declare -r EXISTENTIAL_CONFIGs="http://127.0.0.1:8080"
 # https://www.google.com/search?q=bash+get+absolute+dirname
-declare -r DIR0=$(dirname "$(readlink -f "$0")")
+DIR0=$(dirname "$(readlink -f "$0")"); declare -r DIR0
 declare -ri CVT_PORT=25522
 declare -r CONVERTER="http://127.0.0.1:${CVT_PORT}"
 declare -r                          DATA_DIR="/www/Hxy/openclash"
@@ -76,7 +76,7 @@ tee_echo "Main program starts running"
 ###############################################################################
 ## 主程序开始运行 #############################################################
 ###############################################################################
-declare -ri TIMEBEGIN=$(date +%s)
+TIMEBEGIN=$(date +%s); declare -ri TIMEBEGIN
 tee_echo "Begin: $(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S)"
 
 tee_echo "Check system integrity"
@@ -295,9 +295,9 @@ for (( i=1; i<=5; i++ )); do
         # https://stackoverflow.com/questions/918886/how-do-i-split-a-string-on-a-delimiter-in-bash
         declare -a arrSplit=(${subscri//,/ })
         # https://www.google.com/search?q=bash+trim+string&pws=0&gl=us&gws_rd=cr
-        declare url=$(echo "${arrSplit[0]}" | xargs)
-        declare fname=$(echo "${arrSplit[1]}" | xargs)
-        declare tobe_sliced=$(echo "${arrSplit[2]}" | xargs)
+        url=$(echo "${arrSplit[0]}" | xargs)        ; declare -r url
+        fname=$(echo "${arrSplit[1]}" | xargs)      ; declare -r fname
+        tobe_sliced=$(echo "${arrSplit[2]}" | xargs); declare -r tobe_sliced
 
         tee_echo2 "$(GetTitle ${fname} 60)"
 
@@ -312,18 +312,18 @@ for (( i=1; i<=5; i++ )); do
             continue
         fi
 
-        declare -i thisFileSize=$(get_file_size "${DATA_DIR}/original/${fname}.tmp")
+        thisFileSize=$(get_file_size "${DATA_DIR}/original/${fname}.tmp"); declare -ri thisFileSize
         if ! (( 0 < thisFileSize )); then
             tee_echo "\tThe size of URL \"${url}\" is zero"
             echo "$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S) ${url},${fname}" >> "${DIR0}/${baseName}.0size"
             continue
         fi
 
-        declare oldHash=$(sha256sum "${DATA_DIR}/original/${fname}" 2>/dev/null | awk '{print $1}')
-        declare newHash=$(sha256sum "${DATA_DIR}/original/${fname}.tmp" 2>/dev/null | awk '{print $1}')
+        oldHash=$(sha256sum "${DATA_DIR}/original/${fname}" 2>/dev/null | awk '{print $1}')    ; declare -r oldHash
+        newHash=$(sha256sum "${DATA_DIR}/original/${fname}.tmp" 2>/dev/null | awk '{print $1}'); declare -r newHash
         if [[ "$newHash" == "$oldHash" ]]; then
             # https://stackoverflow.com/questions/16391208/print-a-files-last-modified-date-in-bash
-            declare -i oldFiletime=$(date -r "${DATA_DIR}/original/${fname}" +%s)
+            oldFiletime=$(date -r "${DATA_DIR}/original/${fname}" +%s); declare -ri oldFiletime
             declare -i nowDatetime=TIMEBEGIN
             [[ $((nowDatetime - oldFiletime)) -gt $((${ACCEPTABLE_DAYs}*24*60*60)) ]] && bTooOldFile=true || bTooOldFile=false
             if $bTooOldFile; then
@@ -343,7 +343,7 @@ for (( i=1; i<=5; i++ )); do
             # If the file is base64 encoded...
             rm -f "${DATA_DIR}/original/${fname}.base64decode.result" &>/dev/null
             if base64 --decode --ignore-garbage "${targetDisasFPath}" > "${DATA_DIR}/original/${fname}.base64decode.result" 2>/dev/null; then
-                declare attachmenttype=$(file -i "${DATA_DIR}/original/${fname}.base64decode.result" | cut -d' ' -f2)
+                attachmenttype=$(file -i "${DATA_DIR}/original/${fname}.base64decode.result" | cut -d' ' -f2); declare -r attachmenttype
                 if [[ "${attachmenttype}" == "text/plain;" ]]; then
                     targetDisasFPath="${DATA_DIR}/original/${fname}.base64decode.result"
                 else
@@ -377,7 +377,7 @@ for (( i=1; i<=5; i++ )); do
                     v2rayLine=$(trimstring "${v2rayLine}")
                     if ! [[ ${v2rayLine} == \#* || ${v2rayLine} == "ss://"* ]]; then
                         if (( lineNo % SLICE_SIZE == 1 )); then
-                            declare newSubFName=${fname}.$(printf %05d ${fileNo}).txt
+                            newSubFName=${fname}.$(printf %05d ${fileNo}).txt; declare -r newSubFName
                             echo "${WEB_SLIC_DAT}/${newSubFName},${newSubFName}" >> "${DIR0}/${baseName}.127.urls"
                             rm -f "${DATA_DIR}/slice/${newSubFName}" &>/dev/null
                             echo "$v2rayLine" > "${DATA_DIR}/slice/${newSubFName}"
@@ -418,7 +418,7 @@ for subscri in "${arrSubscri[@]}"; do
     ASSERT "[ -f \"${DATA_DIR}/${folderName}/${fname}\" ]" "File \"${DATA_DIR}/${folderName}/${fname}\" that should exist does not exist"
     rm -f "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null
     if base64 --decode --ignore-garbage "${DATA_DIR}/${folderName}/${fname}" > "${DATA_DIR}/${folderName}/${fname}.base64decode.result" 2>/dev/null; then
-        declare attachmenttype=$(file -i "${DATA_DIR}/${folderName}/${fname}.base64decode.result" | cut -d' ' -f2)
+        attachmenttype=$(file -i "${DATA_DIR}/${folderName}/${fname}.base64decode.result" | cut -d' ' -f2); declare -r attachmenttype
         if [[ "${attachmenttype}" == "text/plain;" ]]; then
             # https://fabianlee.org/2024/06/22/yq-validate-yaml-syntax
             if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null; then
@@ -482,14 +482,14 @@ for (( j=0; j<subsSize; j++ )); do
     declare configFNameDotExtension=${arrSplit[1]}
 
     # pass2subfname
-    declare pass2subfname=$( tweezers_pass2subconverter_fname "${url}" )
+    pass2subfname=$( tweezers_pass2subconverter_fname "${url}" ); declare -r pass2subfname
 
     # beEdited
     declare beEdited=false
 
     if base64 --decode --ignore-garbage "${DATA_DIR}/pass2subconverter/${pass2subfname}" > "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null; then
         # https://unix.stackexchange.com/questions/172464/check-if-a-file-is-a-text-file-in-bash
-        declare attachmenttype=$(file -i "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" | cut -d' ' -f2)
+        attachmenttype=$(file -i "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" | cut -d' ' -f2); declare -r attachmenttype
         if [[ "${attachmenttype}" == "text/plain;" ]]; then
             if phuck_sni_error "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" "${DATA_DIR}/filterout_snioff/${pass2subfname}"; then
                 beEdited=true
@@ -583,7 +583,7 @@ mv -f "/etc/config/openclash" "/etc/config/openclash.$(date -d @${TIMEBEGIN} +%Y
 cp -f "${DIR0}/${baseName}.cfg" "/etc/config/openclash" &>/dev/null
 
 ###############################################################################
-declare fnameMostRecentYaml=$(ls "${DIR0}/config" -t | head -n 1)
+fnameMostRecentYaml=$(ls "${DIR0}/config" -t | head -n 1); declare -r fnameMostRecentYaml
 if ! [ -z "${fnameMostRecentYaml}" ]; then
     cp -f "${DIR0}/config/${fnameMostRecentYaml}" "${DIR0}/myamlbak/${fnameMostRecentYaml}"
 fi
@@ -613,7 +613,7 @@ rm -f "${DIR0}/${final1}.yaml" &>/dev/null
 ###############################################################################
 ## 如果启动失败...fuckoffsnioff的细作都干过了，看起来Mihomo的订阅合并有毛病 ###
 ###############################################################################
-declare -ri OC_PORT=$(uci get "openclash.config.cn_port")
+OC_PORT=$(uci get "openclash.config.cn_port"); declare -ri OC_PORT
 ASSERT "isdigit \"${OC_PORT}\"" "The console port specified in the OpenClash configuration must be a digit."
 declare -i counter=0
 # https://www.google.com/search?q=bash+%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97+%E7%BB%93%E5%90%88+%E6%98%AF%E4%B8%8D%E6%98%AF%E7%94%A8%E6%8B%AC%E5%8F%B7&pws=0&gl=us&gws_rd=cr
@@ -774,7 +774,7 @@ function combine_subscri() {
         for (( j = ++begin; j < end; j++ )); do
             thisCombine="${thisCombine}|${EXISTENTIAL_CONFIGs}/${arr[${j}]}.yaml"
         done
-        local url_uhttpd=$(urlencode "${thisCombine}")
+        url_uhttpd=$(urlencode "${thisCombine}"); local -r url_uhttpd
         local resultOptName="${depth}$((i+1))"
         arrGroup[${i}]="${resultOptName}"
 
@@ -1692,7 +1692,7 @@ function fnFeedbackSubsystem() {
 
     # 3.1 loop6.bak/Link404Over7
     if fnIsCompliantFolders "${DIR0}/loop6.bak"; then
-        local fpathTmp=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX")
+        fpathTmp=$(mktemp "${TMPDIR:-/tmp/}$(basename $0).XXXXXXXXXXXX"); local -r fpathTmp
         fnFile2Table \
             "${DIR0}/loop6.bak/${baseName}" \
             "${fpathTmp}"
@@ -1862,8 +1862,8 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
         local sDatetime=${arrTableRec_sorted_unique[j]: 0: 15 }
         local sUrlName=${arrTableRec_sorted_unique[j]: 16 }
         ASSERT "is_valid_datetime \"${sDatetime}\"" "The first 15 characters of the \"${arrTableRec_sorted_unique[j]}\" are not a valid timestamp."
-        local sStdDatetime=$(trans2stddatetimestring "${sDatetime}")
-        local -i nDatetime=$(date -d "${sStdDatetime}" +%s)
+        sStdDatetime=$(trans2stddatetimestring "${sDatetime}"); local -r sStdDatetime
+        nDatetime=$(date -d "${sStdDatetime}" +%s); local -ri nDatetime
         if (( n1daysago <= nDatetime )); then continue; fi # Today doesn't count.
         if (( nDatetime < nNNdaysago )); then break; fi # Right, use `break` instead of `continue`, because the data has already been sorted and we are iterating in reverse order.
         arrNNdatetime_[k]=${nDatetime}
