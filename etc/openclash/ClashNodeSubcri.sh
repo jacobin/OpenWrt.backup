@@ -5,14 +5,14 @@
 ###############################################################################
 # https://zhuanlan.zhihu.com/p/54494213
 # https://stackoverflow.com/questions/43158140/way-to-create-multiline-comments-in-bash
-<< EOF
+: '
     original
         --> slice
             --> pass2subconverter
                 --> filterout_snioff
                     --> etc_config_openclash.mutable("PLACEHOLDER_ACTIVE_OPENCLASH_CONFIG_PATH")
                         --> /etc/config/openclash
-EOF
+'
 
 ###############################################################################
 ## baseName ###################################################################
