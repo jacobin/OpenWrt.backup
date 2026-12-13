@@ -296,9 +296,9 @@ for (( i=1; i<=5; i++ )); do
         # https://stackoverflow.com/questions/918886/how-do-i-split-a-string-on-a-delimiter-in-bash
         declare -a arrSplit=(${subscri//,/ })
         # https://www.google.com/search?q=bash+trim+string&pws=0&gl=us&gws_rd=cr
-        url=$(echo "${arrSplit[0]}" | xargs)        ; declare -r url
-        fname=$(echo "${arrSplit[1]}" | xargs)      ; declare -r fname
-        tobe_sliced=$(echo "${arrSplit[2]}" | xargs); declare -r tobe_sliced
+        declare url; url=$(echo "${arrSplit[0]}" | xargs)
+        declare fname; fname=$(echo "${arrSplit[1]}" | xargs)
+        declare tobe_sliced; tobe_sliced=$(echo "${arrSplit[2]}" | xargs)
 
         tee_echo2 "$(GetTitle "${fname}" 60)"
 
@@ -313,18 +313,18 @@ for (( i=1; i<=5; i++ )); do
             continue
         fi
 
-        thisFileSize=$(get_file_size "${DATA_DIR}/original/${fname}.tmp"); declare -ri thisFileSize
+        declare -i thisFileSize; thisFileSize=$(get_file_size "${DATA_DIR}/original/${fname}.tmp")
         if ! (( 0 < thisFileSize )); then
             tee_echo "\tThe size of URL \"${url}\" is zero"
             echo "$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S) ${url},${fname}" >> "${DIR0}/${baseName}.0size"
             continue
         fi
 
-        oldHash=$(sha256sum "${DATA_DIR}/original/${fname}" 2>/dev/null | awk '{print $1}')    ; declare -r oldHash
-        newHash=$(sha256sum "${DATA_DIR}/original/${fname}.tmp" 2>/dev/null | awk '{print $1}'); declare -r newHash
+        declare oldHash; oldHash=$(sha256sum "${DATA_DIR}/original/${fname}" 2>/dev/null | awk '{print $1}')
+        declare newHash; newHash=$(sha256sum "${DATA_DIR}/original/${fname}.tmp" 2>/dev/null | awk '{print $1}')
         if [[ "$newHash" == "$oldHash" ]]; then
             # https://stackoverflow.com/questions/16391208/print-a-files-last-modified-date-in-bash
-            oldFiletime=$(date -r "${DATA_DIR}/original/${fname}" +%s); declare -ri oldFiletime
+            declare -i oldFiletime; oldFiletime=$(date -r "${DATA_DIR}/original/${fname}" +%s)
             declare -i nowDatetime=TIMEBEGIN
             [[ $((nowDatetime - oldFiletime)) -gt $((${ACCEPTABLE_DAYs}*24*60*60)) ]] && bTooOldFile=true || bTooOldFile=false
             if $bTooOldFile; then
@@ -344,7 +344,7 @@ for (( i=1; i<=5; i++ )); do
             # If the file is base64 encoded...
             rm -f "${DATA_DIR}/original/${fname}.base64decode.result" &>/dev/null
             if base64 --decode --ignore-garbage "${targetDisasFPath}" > "${DATA_DIR}/original/${fname}.base64decode.result" 2>/dev/null; then
-                attachmenttype=$(file -i "${DATA_DIR}/original/${fname}.base64decode.result" | cut -d' ' -f2); declare -r attachmenttype
+                declare attachmenttype; attachmenttype=$(file -i "${DATA_DIR}/original/${fname}.base64decode.result" | cut -d' ' -f2)
                 if [[ "${attachmenttype}" == "text/plain;" ]]; then
                     targetDisasFPath="${DATA_DIR}/original/${fname}.base64decode.result"
                 else
@@ -378,7 +378,7 @@ for (( i=1; i<=5; i++ )); do
                     v2rayLine=$(trimstring "${v2rayLine}")
                     if ! [[ ${v2rayLine} == \#* || ${v2rayLine} == "ss://"* ]]; then
                         if (( lineNo % SLICE_SIZE == 1 )); then
-                            newSubFName=${fname}.$(printf %05d ${fileNo}).txt; declare -r newSubFName
+                            declare newSubFName; newSubFName=${fname}.$(printf %05d ${fileNo}).txt
                             echo "${WEB_SLIC_DAT}/${newSubFName},${newSubFName}" >> "${DIR0}/${baseName}.127.urls"
                             rm -f "${DATA_DIR}/slice/${newSubFName}" &>/dev/null
                             echo "$v2rayLine" > "${DATA_DIR}/slice/${newSubFName}"
@@ -419,7 +419,7 @@ for subscri in "${arrSubscri[@]}"; do
     ASSERT "[ -f \"${DATA_DIR}/${folderName}/${fname}\" ]" "File \"${DATA_DIR}/${folderName}/${fname}\" that should exist does not exist"
     rm -f "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null
     if base64 --decode --ignore-garbage "${DATA_DIR}/${folderName}/${fname}" > "${DATA_DIR}/${folderName}/${fname}.base64decode.result" 2>/dev/null; then
-        attachmenttype=$(file -i "${DATA_DIR}/${folderName}/${fname}.base64decode.result" | cut -d' ' -f2); declare -r attachmenttype
+        declare attachmenttype; attachmenttype=$(file -i "${DATA_DIR}/${folderName}/${fname}.base64decode.result" | cut -d' ' -f2)
         if [[ "${attachmenttype}" == "text/plain;" ]]; then
             # https://fabianlee.org/2024/06/22/yq-validate-yaml-syntax
             if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null; then
@@ -483,14 +483,14 @@ for (( j=0; j<subsSize; j++ )); do
     declare configFNameDotExtension=${arrSplit[1]}
 
     # pass2subfname
-    pass2subfname=$( tweezers_pass2subconverter_fname "${url}" ); declare -r pass2subfname
+    declare pass2subfname; pass2subfname=$( tweezers_pass2subconverter_fname "${url}" )
 
     # beEdited
     declare beEdited=false
 
     if base64 --decode --ignore-garbage "${DATA_DIR}/pass2subconverter/${pass2subfname}" > "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" 2>/dev/null; then
         # https://unix.stackexchange.com/questions/172464/check-if-a-file-is-a-text-file-in-bash
-        attachmenttype=$(file -i "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" | cut -d' ' -f2); declare -r attachmenttype
+        declare attachmenttype; attachmenttype=$(file -i "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" | cut -d' ' -f2)
         if [[ "${attachmenttype}" == "text/plain;" ]]; then
             if phuck_sni_error "${DATA_DIR}/filterout_snioff/${pass2subfname}.base64decode.result" "${DATA_DIR}/filterout_snioff/${pass2subfname}"; then
                 beEdited=true
@@ -775,7 +775,7 @@ function combine_subscri() {
         for (( j = ++begin; j < end; j++ )); do
             thisCombine="${thisCombine}|${EXISTENTIAL_CONFIGs}/${arr[${j}]}.yaml"
         done
-        url_uhttpd=$(urlencode "${thisCombine}"); local -r url_uhttpd
+        local url_uhttpd; url_uhttpd=$(urlencode "${thisCombine}")
         local resultOptName="${depth}$((i+1))"
         arrGroup[${i}]="${resultOptName}"
 
@@ -1693,7 +1693,7 @@ function fnFeedbackSubsystem() {
 
     # 3.1 loop6.bak/Link404Over7
     if fnIsCompliantFolders "${DIR0}/loop6.bak"; then
-        fpathTmp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX"); local -r fpathTmp
+        local fpathTmp; fpathTmp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX"); readonly fpathTmp
         fnFile2Table \
             "${DIR0}/loop6.bak/${baseName}" \
             "${fpathTmp}"
@@ -1863,8 +1863,8 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
         local sDatetime=${arrTableRec_sorted_unique[j]: 0: 15 }
         local sUrlName=${arrTableRec_sorted_unique[j]: 16 }
         ASSERT "is_valid_datetime \"${sDatetime}\"" "The first 15 characters of the \"${arrTableRec_sorted_unique[j]}\" are not a valid timestamp."
-        sStdDatetime=$(trans2stddatetimestring "${sDatetime}"); local -r sStdDatetime
-        nDatetime=$(date -d "${sStdDatetime}" +%s); local -ri nDatetime
+        local sStdDatetime; sStdDatetime=$(trans2stddatetimestring "${sDatetime}")
+        local -i nDatetime; nDatetime=$(date -d "${sStdDatetime}" +%s)
         if (( n1daysago <= nDatetime )); then continue; fi # Today doesn't count.
         if (( nDatetime < nNNdaysago )); then break; fi # Right, use `break` instead of `continue`, because the data has already been sorted and we are iterating in reverse order.
         arrNNdatetime_[k]=${nDatetime}
