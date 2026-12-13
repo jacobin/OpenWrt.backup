@@ -196,7 +196,7 @@ for (( j=0; j<subsSize; j++ )); do
     # https://stackoverflow.com/questions/965053/extract-filename-and-extension-in-bash
     declare configFName="${configFNameDotExtension%.*}"
     # https://www.google.com/search?q=bash+trim+string&pws=0&gl=us&gws_rd=cr
-    clashConfigNames[$j]=$(echo "${configFName}" | xargs)
+    clashConfigNames[j]=$(echo "${configFName}" | xargs)
 done
 
 declare -A uniqClashConfigNames=()
@@ -326,7 +326,7 @@ for (( i=1; i<=5; i++ )); do
             # https://stackoverflow.com/questions/16391208/print-a-files-last-modified-date-in-bash
             declare -i oldFiletime; oldFiletime=$(date -r "${DATA_DIR}/original/${fname}" +%s)
             declare -i nowDatetime=TIMEBEGIN
-            [[ $((nowDatetime - oldFiletime)) -gt $((${ACCEPTABLE_DAYs}*24*60*60)) ]] && bTooOldFile=true || bTooOldFile=false
+            [[ $((nowDatetime - oldFiletime)) -gt $((ACCEPTABLE_DAYs*24*60*60)) ]] && bTooOldFile=true || bTooOldFile=false
             if $bTooOldFile; then
                 tee_echo "\tFile \"${url}\" is too old and has NOT been updated for more than ${ACCEPTABLE_DAYs} days"
                 echo "$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S) ${url},${fname}" >> "${DIR0}/${baseName}.oldsubs"
@@ -550,7 +550,7 @@ for (( j=0; j<subsSize; j++ )); do
     # https://stackoverflow.com/questions/965053/extract-filename-and-extension-in-bash
     configFName="${configFNameDotExtension%.*}"
     # https://www.google.com/search?q=bash+trim+string&pws=0&gl=us&gws_rd=cr
-    clashConfigNames[$j]=$(echo "${configFName}" | xargs)
+    clashConfigNames[j]=$(echo "${configFName}" | xargs)
     # https://stackoverflow.com/questions/525872/echo-tab-characters-in-bash-script
     echo -e "config config_subscribe"                    >> "${DIR0}/${baseName}.etc_config_openclash.mutable"
     echo -e "\toption sub_ua 'clash.meta'"               >> "${DIR0}/${baseName}.etc_config_openclash.mutable"
@@ -777,7 +777,7 @@ function combine_subscri() {
         done
         local url_uhttpd; url_uhttpd=$(urlencode "${thisCombine}")
         local resultOptName="${depth}$((i+1))"
-        arrGroup[${i}]="${resultOptName}"
+        arrGroup[i]="${resultOptName}"
 
         local fpathMuta="${DIR0}/${baseName}.etc_config_openclash.mutable"
         echo -e "config config_subscribe"          >> "${fpathMuta}"
@@ -934,7 +934,7 @@ function tar_old_files() {
         if $bRename; then
             local newFpath="${fpath}.${NowDatetime}"
             mv -f "${fpath}" "${newFpath}" &>/dev/null
-            arrOpenclashConfigBakup[$j]="${newFpath}"
+            arrOpenclashConfigBakup[j]="${newFpath}"
         fi
     done
     local tar_command_string="tar c -v -f \"${tarFPath}.tar\""
@@ -1060,19 +1060,19 @@ function is_valid_datetime() { # 20260123_102345
     fi
 
     local -ri nLastDayOfMonth=$(MonthDays "${nYear}" "${nMonth}")
-    if (( ${nDay} <= 0 )) || (( ${nLastDayOfMonth} < ${nDay} )); then
+    if (( nDay <= 0 )) || (( nLastDayOfMonth < nDay )); then
         return 1
     fi
 
-    if (( ${nHour} < 0 )) || (( 23 < ${nHour} )); then
+    if (( nHour < 0 )) || (( 23 < nHour )); then
         return 1
     fi
 
-    if (( ${nMinute} < 0 )) || (( 59 < ${nMinute} )); then
+    if (( nMinute < 0 )) || (( 59 < nMinute )); then
         return 1
     fi
 
-    if (( ${nSecond} < 0 )) || (( 59 < ${nSecond} )); then
+    if (( nSecond < 0 )) || (( 59 < nSecond )); then
         return 1
     fi
 
