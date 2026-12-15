@@ -766,7 +766,7 @@ function combine_subscri() {
     local -i i=-1
     local arrGroup=()
     for (( i = 0; i<groupCount; i++ )); do
-        local -i begin=i*SUBCONVERTER_SLICE_SIZE
+        local -i begin=$((i*SUBCONVERTER_SLICE_SIZE))
         local -i thissize=0
         if (( SUBCONVERTER_SLICE_SIZE < asize-begin )); then
             let thissize=SUBCONVERTER_SLICE_SIZE
