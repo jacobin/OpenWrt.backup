@@ -1239,7 +1239,8 @@ function fnStacktrace() {
     local traceinfo=
     local i pref="TRACE: "
     for (( i=${#FUNCNAME[@]}-1; i; i-- )); do
-        traceinfo="${traceinfo}$pref{${BASH_SOURCE}}${FUNCNAME[i]}[${BASH_LINENO[i-1]}]"
+        # https://www.junmajinlong.com/shell/bash_source/index.html <理解$0和BASH_SOURCE>
+        traceinfo="${traceinfo}$pref{${BASH_SOURCE[0]}}${FUNCNAME[i]}[${BASH_LINENO[i-1]}]"
         pref=" -> "
     done
     tee_echo "${traceinfo}: $1"
