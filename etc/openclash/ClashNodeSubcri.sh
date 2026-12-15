@@ -53,7 +53,7 @@ declare -i i=-1 j=-2
 ## 置函数于脚本文件的末尾 #####################################################
 ###############################################################################
 # https://unix.stackexchange.com/questions/724122/is-there-a-way-to-put-helper-functions-at-the-end-of-a-script-file#:~:text=Another%20way%20to%20do%20this,entire%20bash%20script%20in%20functions?
-(sed '1,/^# HELPER FUNCTIONS #$/d' "$0") > $(dirname "$(readlink -f "$0")")/${baseName}.helper_function.sh
+(sed '1,/^# HELPER FUNCTIONS #$/d' "$0") > "$(dirname "$(readlink -f "$0")")/${baseName}.helper_function.sh"
 source <(sed '1,/^# HELPER FUNCTIONS #$/d' "$0")
 
 ###############################################################################
@@ -688,10 +688,10 @@ function is_not_running () {
         local -r pid=$(cat ${F_PID})
         ASSERT "isdigit \"${pid}\"" "A PID must be a number."
         echo "${0} (PID: ${pid}) already running ..."
-        return $(false)
+        return 1
     else
         echo ${$} > ${F_PID}
-        return $(true)
+        return 0
     fi
 }
 
@@ -822,7 +822,7 @@ function combine_subscri() {
     ((depth++))
 
     if (( 1 < groupCount )); then
-        echo $(combine_subscri "${depth}" "${arrGroup[@]}")
+        echo "$(combine_subscri "${depth}" "${arrGroup[@]}")"
     else
         echo "${arrGroup[0]}"
     fi
@@ -851,12 +851,12 @@ function ASSERT() {
 ######################### function: tee_echo ##################################
 ###############################################################################
 function tee_echo() {
-    echo -e $(date "+%Y-%m-%d %H:%M:%S $1") | tee -a "${DIR0}/${baseName}.log"
+    echo -e "$(date "+%Y-%m-%d %H:%M:%S $1")" | tee -a "${DIR0}/${baseName}.log"
 }
 
 function tee_echo2() {
     echo -e "\n\n\n"
-    echo -e $(date "+%Y-%m-%d %H:%M:%S $1") | tee -a "${DIR0}/${baseName}.log"
+    echo -e "$(date "+%Y-%m-%d %H:%M:%S $1")" | tee -a "${DIR0}/${baseName}.log"
 }
 
 ###############################################################################
@@ -971,9 +971,9 @@ function LeapYear() {
     local -r year=$1
     ASSERT "isdigit \"${year}\"" "The \"${year}\" used to represent the year is not a number."
     if ( (( year%4==0 )) && (( year%100!=0 )) ) || (( year%400==0 )); then
-        return $(true) # 0
+        return 0 # 0
     fi
-    return $(false) # 1
+    return 1 # 1
 }
 
 ###############################################################################
@@ -999,9 +999,9 @@ function MonthDays() {
 function isdigit() {
     local -r str=$1
     if [[ ! $str =~ ^[0-9]+$ ]]; then
-        return $(false)
+        return 1
     fi
-    return $(true)
+    return 0
 }
 
 ###############################################################################
@@ -1012,7 +1012,7 @@ function is_valid_datetime() { # 20260123_102345
     local -r sDate=$1
 
     if [ ${#sDate} -ne 15 ];then
-        return $(false)
+        return 1
     fi
 
     local -r       YYYYMMDD=${sDate:0:8}
@@ -1020,23 +1020,23 @@ function is_valid_datetime() { # 20260123_102345
     local -r         hhmmss=${sDate:9:6}
 
     if [ ! "$CONNECTED_CHAR" == "_" ];then
-        return $(false)
+        return 1
     fi
 
     if ! isdigit ${YYYYMMDD}; then
-        return $(false)
+        return 1
     fi
 
     if ! isdigit ${hhmmss}; then
-        return $(false)
+        return 1
     fi
 
     if [ ${#YYYYMMDD} -ne 8 ];then
-        return $(false)
+        return 1
     fi
 
     if [ ${#hhmmss} -ne 6 ];then
-        return $(false)
+        return 1
     fi
 
     local -r   sYear=${sDate:0:4}
@@ -1055,27 +1055,27 @@ function is_valid_datetime() { # 20260123_102345
     local -ri nSecond=$((10#$sSecond))
 
     if ! { [ ${nMonth} -gt 0 -a ${nMonth} -le 12 ]; }; then
-        return $(false)
+        return 1
     fi
 
     local -ri nLastDayOfMonth=$(MonthDays ${nYear} ${nMonth})
     if (( ${nDay} <= 0 )) || (( ${nLastDayOfMonth} < ${nDay} )); then
-        return $(false)
+        return 1
     fi
 
     if (( ${nHour} < 0 )) || (( 23 < ${nHour} )); then
-        return $(false)
+        return 1
     fi
 
     if (( ${nMinute} < 0 )) || (( 59 < ${nMinute} )); then
-        return $(false)
+        return 1
     fi
 
     if (( ${nSecond} < 0 )) || (( 59 < ${nSecond} )); then
-        return $(false)
+        return 1
     fi
 
-    return $(true)
+    return 0
 }
 # # Example Usage:
 # function Testcase() {
@@ -1110,9 +1110,9 @@ function checkIP() {
     done
 
     if [[ $rc -eq 0 ]] ; then               # Make final determination.
-        return $(true)
+        return 0
     else
-        return $(false)
+        return 1
     fi
 }
 # -----------------------------------------------------------------------------
@@ -1145,7 +1145,7 @@ function trimstring() {
         size_after=${#s}
     done
     echo "${s}"
-    return $(true)
+    return 0
 }
 
 ###############################################################################
@@ -1159,7 +1159,7 @@ function tweezers_original_folder_name() {
     IFS="/" read -r -a my_array <<< "${url127}"
     IFS="$old_ifs"
     echo "${my_array[5]}"
-    return $(true)
+    return 0
 }
 
 ###############################################################################
@@ -1173,7 +1173,7 @@ function tweezers_pass2subconverter_fname() {
     IFS="/" read -r -a my_array <<< "${url127}"
     IFS="$old_ifs"
     echo "${my_array[6]}"
-    return $(true)
+    return 0
 }
 
 ###############################################################################
@@ -1634,9 +1634,9 @@ function fnIsCompliantFolders() {
         arrLoop6Files+=("${fpathFolder}/${baseName}.backup.loop6.tar.gz")
     fi
     if [[ ${#arrLoop6Files[@]} -gt 0 ]]; then
-        return $(true)
+        return 0
     fi
-    return $(false)
+    return 1
 }
 
 ###############################################################################
@@ -1836,7 +1836,7 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
     ASSERT "isdigit \"${NN}\"" "This parameter must be a digit."
     ASSERT "(( 0 < NN ))" "The specified number of days must be greater than 0."
     ASSERT "[ -f ${sTableFPath} ]" "The specified table file must exist."
-    if ! (( 0 < $(get_file_size "$sTableFPath") )); then return $(false); fi
+    if ! (( 0 < $(get_file_size "$sTableFPath") )); then return 1; fi
 
     local -i j=-1 k=-1
 
@@ -1844,10 +1844,10 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
     local -a arrTableRec
     local -a arrTableRec_sorted_unique
     readarray -t arrTableRec < ${sTableFPath}
-    if ! (( 0 < ${#arrTableRec[@]} )); then return $(false); fi
+    if ! (( 0 < ${#arrTableRec[@]} )); then return 1; fi
     readarray -t arrTableRec_sorted_unique < <(printf "%s\n" "${arrTableRec[@]}" | sort -u)
     local -ri nRecords=${#arrTableRec_sorted_unique[@]}
-    if ! (( 0 < nRecords )); then return $(false); fi
+    if ! (( 0 < nRecords )); then return 1; fi
 
     # nNNdaysago, n1daysago
     local -ri nNow=TIMEBEGIN
@@ -1875,7 +1875,7 @@ function _all_datetime_urlnameslice_records_from_the_last_NN_days() {
     reverse_array arrNNdatetime_
     reverse_array arrNNUrlName_
 
-    return $(true)
+    return 0
 }
 
 ###############################################################################
@@ -2087,7 +2087,7 @@ function phuck_sni_error() {
     fi
     if $beEdited; then tee_echo "\"${fpathPlaintext}\" to \"${fpathCorrected2}\""; fi
     # https://stackoverflow.com/questions/5431909/returning-a-boolean-from-a-bash-function
-    if $beEdited; then return $(true); else return $(false); fi
+    if $beEdited; then return 0; else return 1; fi
 }
 
 ###############################################################################
