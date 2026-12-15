@@ -54,6 +54,7 @@ declare -i i=-1 j=-2
 ###############################################################################
 # https://unix.stackexchange.com/questions/724122/is-there-a-way-to-put-helper-functions-at-the-end-of-a-script-file#:~:text=Another%20way%20to%20do%20this,entire%20bash%20script%20in%20functions?
 (sed '1,/^# HELPER FUNCTIONS #$/d' "$0") > "$(dirname "$(readlink -f "$0")")/${baseName}.helper_function.sh"
+# shellcheck disable=SC1090
 source <(sed '1,/^# HELPER FUNCTIONS #$/d' "$0")
 
 ###############################################################################
