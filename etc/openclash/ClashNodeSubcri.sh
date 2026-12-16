@@ -1083,7 +1083,7 @@ function is_valid_datetime() { # 20260123_102345
     local -ri nMinute=$((10#$sMinute))
     local -ri nSecond=$((10#$sSecond))
 
-    if ! { [ "${nMonth}" -gt 0 -a "${nMonth}" -le 12 ]; }; then
+    if ! { (( 0 < nMonth )) && (( nMonth <= 12 )); }; then
         return 1
     fi
 
