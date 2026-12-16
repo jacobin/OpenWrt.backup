@@ -14,7 +14,7 @@ fi
 declare -r MyBASHV=${BASH_VERSION%%(*}
 declare -r TARGETV="5.1.16"
 # 若较小的版本排在第一行，说明 MyBASHV >= TARGETV
-if ! ( [[ "$MyBASHV" == "$TARGETV" ]] || [[ "$(printf '%s\n%s\n' "$TARGETV" "$MyBASHV" | sort -V | head -n1)" == "$TARGETV" ]] ); then
+if ! { [[ "$MyBASHV" == "$TARGETV" ]] || [[ "$(printf '%s\n%s\n' "$TARGETV" "$MyBASHV" | sort -V | head -n1)" == "$TARGETV" ]]; }; then
     echo "This version of bash is below the minimum requirement of ${MyBASHV}."
     exit 0
 fi
