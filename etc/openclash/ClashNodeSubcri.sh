@@ -160,20 +160,20 @@ declare -i r=-1
 #STATUS_CODE=$(curl --output /dev/null --silent --head --write-out "%{http_code}" "http://127.0.0.1)
 #if (( STATUS_CODE != 200 )); then
 # https://unix.stackexchange.com/questions/86556/testing-remote-tcp-port-using-telnet-by-running-a-one-line-command
-let r=$(bash -c 'exec 3<> /dev/tcp/127.0.0.1/80;echo $?' 2>/dev/null)
+(( r=$(bash -c 'exec 3<> /dev/tcp/127.0.0.1/80;echo $?' 2>/dev/null) ))
 if (( r != 0 )); then
     tee_echo "\tWeb service \"http://127.0.0.1\" is not started"
     singleton_clean_up 1
 fi
 
-let STATUS_CODE=$(curl --output /dev/null --silent --head --write-out "%{http_code}" "$EXISTENTIAL_CONFIGs")
+(( STATUS_CODE=$(curl --output /dev/null --silent --head --write-out "%{http_code}" "$EXISTENTIAL_CONFIGs") ))
 if (( STATUS_CODE != 200 )); then
     tee_echo "\tWeb service \"$EXISTENTIAL_CONFIGs\" is not started"
     singleton_clean_up 1
 fi
 
 # https://unix.stackexchange.com/questions/86556/testing-remote-tcp-port-using-telnet-by-running-a-one-line-command
-let r=$(bash -c 'exec 3<> /dev/tcp/127.0.0.1/'$CVT_PORT';echo $?' 2>/dev/null)
+(( r=$(bash -c 'exec 3<> /dev/tcp/127.0.0.1/'$CVT_PORT';echo $?' 2>/dev/null) ))
 if (( r != 0 )); then
     tee_echo "Service \"subconverter:${CVT_PORT}\" is not started!"
     singleton_clean_up 1
@@ -314,7 +314,7 @@ for (( i=1; i<=5; i++ )); do
     declare -i subsSize=${#arrSubscri[@]}
     if (( subsSize <= 0 )); then break; fi
 
-    let j=i+1
+    (( j=i+1 ))
     declare subscri
     for subscri in "${arrSubscri[@]}"; do
         # https://stackoverflow.com/questions/918886/how-do-i-split-a-string-on-a-delimiter-in-bash
@@ -788,9 +788,9 @@ function combine_subscri() {
         local -i begin=$((i*SUBCONVERTER_SLICE_SIZE))
         local -i thissize=0
         if (( SUBCONVERTER_SLICE_SIZE < asize-begin )); then
-            let thissize=SUBCONVERTER_SLICE_SIZE
+            (( thissize=SUBCONVERTER_SLICE_SIZE ))
         else
-            let thissize=asize-begin
+            (( thissize=asize-begin ))
         fi
         local -i end=begin+thissize
 
@@ -1582,7 +1582,7 @@ function fnAddDatetimeMarkAndAppend2Eof() {
     local -i ticks=TIMEBEGIN
     if ! [ -z "$nDaysToGoBack" ]; then
         ASSERT "isdigit \"${nDaysToGoBack}\"" "The third input parameter must be a number."
-        let ticks-=24*60*60*nDaysToGoBack
+        (( ticks-=24*60*60*nDaysToGoBack ))
     fi
 
     # sDatetime <== ticks
