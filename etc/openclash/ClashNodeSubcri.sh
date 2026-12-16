@@ -1,6 +1,25 @@
 #!/bin/bash
 
 ###############################################################################
+## 基本的系统准入检查 #########################################################
+###############################################################################
+# https://www.google.com/search?q=sh+%E5%88%A4%E6%96%AD+%E6%98%AF%E4%B8%8D%E6%98%AF+bash
+if ! [ -n "${BASH_VERSION:-}" ]; then
+    echo "This system is restricted to running on bash."
+    exit 0
+fi
+
+# https://www.google.com/search?q=bash+%E5%88%A4%E6%96%AD+%E5%85%B6%E7%89%88%E6%9C%AC+%E6%98%AF%E4%B8%8D%E6%98%AF+%E5%A4%A7%E4%BA%8E+%E6%9F%90%E4%B8%AA%E7%89%88%E6%9C%AC
+# https://www.google.com/search?q=%E4%BB%8E+BASH_VERSION+%E4%B8%AD+%E8%90%83%E5%8F%96+%E7%89%88%E6%9C%AC%E5%8F%B7
+declare -r MyBASHV=${BASH_VERSION%%(*}
+declare -r TARGETV="5.1.16"
+# 若较小的版本排在第一行，说明 MyBASHV >= TARGETV
+if ! ( [[ "$MyBASHV" == "$TARGETV" ]] || [[ "$(printf '%s\n%s\n' "$TARGETV" "$MyBASHV" | sort -V | head -n1)" == "$TARGETV" ]] ); then
+    echo "This version of bash is below the minimum requirement of ${MyBASHV}."
+    exit 0
+fi
+
+###############################################################################
 ## 程序流程图 #################################################################
 ###############################################################################
 # https://zhuanlan.zhihu.com/p/54494213
