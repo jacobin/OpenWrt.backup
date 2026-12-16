@@ -865,12 +865,13 @@ function ASSERT() {
         singleton_clean_up 1
     fi
 }
-## Example usage:
-#VALUE=10
-#ASSERT "[ $VALUE -eq 10 ]" "Value is not 10"
+# -----------------------------------------------------------------------------
+# # Test Case:
+#     VALUE=10
+#     ASSERT "[ $VALUE -eq 10 ]" "Value is not 10"
 #
-#ANOTHER_VALUE=5
-#ASSERT "[ $ANOTHER_VALUE -gt 10 ]" "Another value is not greater than 10" # This will fail
+#     ANOTHER_VALUE=5
+#     ASSERT "[ $ANOTHER_VALUE -gt 10 ]" "Another value is not greater than 10" # This will fail
 
 ###############################################################################
 ######################### function: tee_echo ##################################
@@ -1102,18 +1103,19 @@ function is_valid_datetime() { # 20260123_102345
 
     return 0
 }
-# # Example Usage:
-# function Testcase() {
-#     if is_valid_datetime "$1"; then
-#         echo "'$1' is a valid date."
-#     else
-#         echo "'$1' is not a valid date."
-#     fi
-# }
+# -----------------------------------------------------------------------------
+# # Test Case:
+#     function Testcase() {
+#         if is_valid_datetime "$1"; then
+#             echo "'$1' is a valid date."
+#         else
+#             echo "'$1' is not a valid date."
+#         fi
+#     }
 #
-# Testcase "20240228_120342"
-# Testcase "20240231_120342"
-# Testcase "20240232_120342"
+#     Testcase "20240228_120342"
+#     Testcase "20240231_120342"
+#     Testcase "20240232_120342"
 
 ###############################################################################
 ######################### function: checkIP ###################################
@@ -1141,18 +1143,18 @@ function checkIP() {
     fi
 }
 # -----------------------------------------------------------------------------
-# # Example Usage:
-# if checkIP "8.8.8.8"; then
-#     echo "8.8.8.8" is ok.
-# else
-#     echo "8.8.8.8" is bad.
-# fi
+# # Test Case:
+#     if checkIP "8.8.8.8"; then
+#         echo "8.8.8.8" is ok.
+#     else
+#         echo "8.8.8.8" is bad.
+#     fi
 #
-# if checkIP "114.114.114.114"; then
-#     echo "114.114.114.114" is ok.
-# else
-#     echo "114.114.114.114" is bad.
-# fi
+#     if checkIP "114.114.114.114"; then
+#         echo "114.114.114.114" is ok.
+#     else
+#         echo "114.114.114.114" is bad.
+#     fi
 
 ###############################################################################
 ########################### function: trimstring ##############################
@@ -1224,7 +1226,8 @@ function GetTitle() {
     local -r str2=$(printf "%${half2}s")
     echo "${str// /#}"\# "${title}" \#"${str2// /#}"
 }
-# Test Case:
+# -----------------------------------------------------------------------------
+# # Test Case:
 #     GetTitle "H255-github.snakem982.txt" 60
 #     GetTitle "H266-github.free-nodes.yml" 60
 #     GetTitle "H255-github.snakem982.txtPPPPPPPPPPPPPPPPPPPPPPPPPPPPP56" 60
@@ -1240,11 +1243,13 @@ function GetTitle() {
 function _DEBUG() {
     [ "$IS_DEBUG" == "on" ] && "$@"
 }
-# va=1
-# _DEBUG echo 'old value:'$va
-# #Increment variable val by 1
-# let va++
-# echo 'new value:'$va
+# -----------------------------------------------------------------------------
+# # Test Case:
+#     va=1
+#     _DEBUG echo 'old value:'$va
+#     #Increment variable val by 1
+#     let va++
+#     echo 'new value:'$va
 
 ##{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{
 ## stacktrace {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{
@@ -1843,11 +1848,13 @@ function ArrayIntersect4element_contain_spaces() {
         fi
     done
 }
+# -----------------------------------------------------------------------------
+# # Test Case:
 # # Define arrays with spaces in the elements
-# list1=("apple pie" "banana split" "cherry tart" "date")
-# list2=("banana split" "fig" "cherry tart" "elderberry")
-# ArrayIntersect4element_contain_spaces list1 list2 list3
-# printf '%s\n' "${list3[@]}"
+#     list1=("apple pie" "banana split" "cherry tart" "date")
+#     list2=("banana split" "fig" "cherry tart" "elderberry")
+#     ArrayIntersect4element_contain_spaces list1 list2 list3
+#     printf '%s\n' "${list3[@]}"
 
 ###############################################################################
 ###### function: _all_datetime_urlnameslice_records_from_the_last_NN_days #####
@@ -1928,10 +1935,12 @@ function CombileSpacesAndTrimFile() {
     cat "${fpath}" | awk 'NF{$1=$1;print}' > "${tmpfpath}"
     mv -f "${tmpfpath}" "${fpath}" &>/dev/null
 }
-# declare fpathtemp=tmptmptmp.txt
-# printf "\n\taaa\n\n  bbb\t   \n c   c\tc" > "${fpathtemp}"
-# CombileSpacesAndTrimFile "${fpathtemp}"
-# cat "${fpathtemp}"
+# -----------------------------------------------------------------------------
+# # Test Case:
+#     declare fpathtemp=tmptmptmp.txt
+#     printf "\n\taaa\n\n  bbb\t   \n c   c\tc" > "${fpathtemp}"
+#     CombileSpacesAndTrimFile "${fpathtemp}"
+#     cat "${fpathtemp}"
 
 ###############################################################################
 ########################### LocalLet.vs.LetLocal ##############################
@@ -2128,12 +2137,14 @@ function are_there_spaces_in_string() {
     fi
     return 1
 }
-# string="a b '' c '' d"
-# if are_there_spaces_in_string "$string"; then
-#    echo "Matches"
-# else
-#    echo "No matches"
-# fi
+# -----------------------------------------------------------------------------
+# # Test Case:
+#     string="a b '' c '' d"
+#     if are_there_spaces_in_string "$string"; then
+#        echo "Matches"
+#     else
+#        echo "No matches"
+#     fi
 
 ###############################################################################
 ## function: lsViaWildcards ###################################################
