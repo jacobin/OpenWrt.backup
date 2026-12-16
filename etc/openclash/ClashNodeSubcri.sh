@@ -1009,9 +1009,9 @@ function LeapYear() {
 ######################### function: MonthDays #################################
 ###############################################################################
 function MonthDays() {
-    local -r year=$(expr "$1" + 0) # 02 ==> 2
-    local -r month=$(expr "$2" + 0)
-    ASSERT "isdigit \"${year}\" && isdigit \"${month}\" && (( 0 < month )) && (( month < 13 )) && (( 0 < year))" "The input year or month, \"${year}\" or \"${month}\", are not valid."
+    ASSERT "isdigit \"$1\" && isdigit \"$2\" && (( 0 < \"$2\" )) && (( \"$2\" < 13 )) && (( 0 < \"$1\"))" "The input year or month, \"$1\" or \"$2\", are not valid."
+    local -ri year=$(( "$1" + 0 )) # 02 ==> 2
+    local -ri month=$(( "$2" + 0 ))
     local -ra Days=( 29 31 28 31 30 31 30 31 31 30 31 30 31 )
 
     if (( 2==month )) && LeapYear "$year"; then
