@@ -902,8 +902,8 @@ function tar_old_files() {
     local -r ListFPathTemp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX")
     local timemarkPattern=".2???????_??????"
     if [[ "${targetFPathMatchingPattern: -1}" == "." ]]; then timemarkPattern="2???????_??????"; fi
-    ls -t -r -1 "${targetFPathMatchingPattern}"                    >"${ListFPathTemp}" 2>/dev/null
-    ls -t -r -1 "${targetFPathMatchingPattern}${timemarkPattern}" >>"${ListFPathTemp}" 2>/dev/null
+    lsViaWildcards "${targetFPathMatchingPattern}"                    >"${ListFPathTemp}" 2>/dev/null
+    lsViaWildcards "${targetFPathMatchingPattern}${timemarkPattern}"  >>"${ListFPathTemp}" 2>/dev/null
     CombileSpacesAndTrimFile "${ListFPathTemp}"
     # https://stackoverflow.com/questions/9964823/how-to-check-if-a-file-is-empty-in-bash
     if ! [ -s "${ListFPathTemp}" ]; then return; fi
@@ -1525,7 +1525,7 @@ function fnFile2Table() {
     # arrFilepaths
     local -i j=-1
     local -a arrFilepaths
-    readarray -t arrFilepaths < <( ls -t -r -1 "${sTarFPath}.loop6.2???????_??????" 2>/dev/null )
+    readarray -t arrFilepaths < <( lsViaWildcards "${sTarFPath}.loop6.2???????_??????" 2>/dev/null )
     local -ri nFPathCounts=${#arrFilepaths[@]}
     for (( j=0; j<nFPathCounts; j++ )); do
         local sFPath=${arrFilepaths[j]}
@@ -2115,6 +2115,32 @@ function are_there_spaces_in_string() {
 # else
 #    echo "No matches"
 # fi
+
+###############################################################################
+## function: lsViaWildcards ###################################################
+###############################################################################
+function lsViaWildcards() {
+    local -r pattern="$1"
+    local -r old_nullglob=$(shopt -p nullglob)
+    # https://www.google.com/search?q=%E5%8F%96%E5%BE%97+shopt+nullglob%E7%9A%84%E7%8A%B6%E6%80%81
+    # https://www.google.com/search?q=%E5%9C%A8bash+%E7%9A%84ls+%E5%91%BD%E4%BB%A4+%E6%80%8E%E4%B9%88+%E5%A4%84%E7%90%86+%E9%82%A3%E4%BA%9B+%E5%8F%98%E9%87%8F%E4%B8%AD%E5%B8%A6%E6%9C%89%E7%A9%BA%E6%A0%BC%E5%92%8C%E9%80%9A%E9%85%8D%E7%AC%A6%E7%9A%84+%E8%B7%AF%E5%BE%84
+    # 如果变量里存的是完整匹配模式，推荐直接用数组接收匹配结果 {{
+    if ! shopt -q nullglob; then
+        shopt -s nullglob # 防止匹配不到时原样输出通配符
+    fi
+    files=( $pattern )
+    # }}
+    ls -t -r -1 "${files[@]}" 2>/dev/null
+    eval "$old_nullglob"
+}
+# -----------------------------------------------------------------------------
+# # Test Case:
+#     targetFPathMatchingPattern="/etc/openclash/loop6.bak/ClashNodeSubcri.loop6"
+#     timemarkPattern=".2???????_??????"
+#     lsViaWildcards "${targetFPathMatchingPattern}"
+#     echo +++++++++++++++++++++++++++++++++++++++++++++
+#     lsViaWildcards "${targetFPathMatchingPattern}${timemarkPattern}"
+#     exit 0
 
 ###############################################################################
 ##################################### END #####################################
