@@ -610,7 +610,17 @@ mv -f "/etc/config/openclash" "/etc/config/openclash.$(date -d @${TIMEBEGIN} +%Y
 cp -f "${DIR0}/${baseName}.cfg" "/etc/config/openclash" &>/dev/null
 
 ###############################################################################
-fnameMostRecentYaml=$(ls "${DIR0}/config" -t | head -n 1); declare -r fnameMostRecentYaml
+#SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames {{
+#fnameMostRecentYaml=$(ls "${DIR0}/config" -t | head -n 1); declare -r fnameMostRecentYaml
+#
+# https://www.google.com/search?q=openwrt+%E6%9F%A5%E8%AF%A2+%E6%96%87%E4%BB%B6+%E5%88%9B%E5%BB%BA+%E6%97%B6%E9%97%B4
+# https://www.google.com/search?q=openwrt+bash+%E5%AF%B9find%E7%BB%93%E6%9E%9C%E7%9A%84%E6%96%87%E4%BB%B6%E6%8C%89%E5%88%9B%E5%BB%BA%E6%97%B6%E9%97%B4%E8%BF%9B%E8%A1%8C%E6%8E%92%E5%BA%8F
+# https://superuser.com/questions/294161/unix-linux-find-and-sort-by-date-modified
+# https://www.google.com/search?q=openwrt+find+%E6%9C%89%E6%B2%A1%E6%9C%89+%22-printf%22
+# https://superuser.com/questions/1192960/how-do-i-use-find-and-execute-a-command-for-each-file-in-bash-shell
+# "opkg install coreutils-stat"
+fnameMostRecentYaml=$(find "${DIR0}/config" -type f -exec stat -c '%Y %n' {} \; | sort -n -r | cut -d' ' -f2- | head -n 1); fnameMostRecentYaml=$(basename "${fnameMostRecentYaml}"); declare -r fnameMostRecentYaml
+# }}
 if ! [ -z "${fnameMostRecentYaml}" ]; then
     cp -f "${DIR0}/config/${fnameMostRecentYaml}" "${DIR0}/myamlbak/${fnameMostRecentYaml}"
 fi
