@@ -71,10 +71,43 @@ declare -i i=-1 j=-2
 ###############################################################################
 ## 置函数于脚本文件的末尾 #####################################################
 ###############################################################################
+# 《Is there a way to put helper functions at the end of a script file?》
 # https://unix.stackexchange.com/questions/724122/is-there-a-way-to-put-helper-functions-at-the-end-of-a-script-file#:~:text=Another%20way%20to%20do%20this,entire%20bash%20script%20in%20functions?
-(sed '1,/^# HELPER FUNCTIONS #$/d' "$0") > "$(dirname "$(readlink -f "$0")")/${baseName}.helper_function.sh"
+#   #!/bin/bash
+#   source <(sed '1,/^# HELPER FUNCTIONS #$/d' "$0")
+#   fun ABC
+#   exit
+#   # HELPER FUNCTIONS #
+#   fun () {
+#     echo "$@"
+#   }
+#
+# 《OpenWrt bash 在文件的开始 插入 100个空行》
+# https://www.google.com/search?q=openwrr+bash+sed+%E5%9C%A8%E6%96%87%E4%BB%B6%E7%9A%84%E5%BC%80%E5%A7%8B+%E6%8F%92%E5%85%A5+100%E4%B8%AA%E7%A9%BA%E8%A1%8C&num=10&sca_esv=209bf6921af5efc1&pws=0&gl=us&sxsrf=AKL5yDi6K8rHu1ezIxHGInmdjQIyXBwlsA%3A1797669262933&ei=jkEma7nFOL7-yckP2627uAU&biw=2560&bih=1305&uact=5&oq=openwrr+bash+sed+%E5%9C%A8%E6%96%87%E4%BB%B6%E7%9A%84%E5%BC%80%E5%A7%8B+%E6%8F%92%E5%85%A5+100%E4%B8%AA%E7%A9%BA%E8%A1%8C&gs_lp=Egxnd3Mtd2l6LXNlcnAiN29wZW53cnIgYmFzaCBzZWQg5Zyo5paH5Lu255qE5byA5aeLIOaPkuWFpSAxMDDkuKrnqbrooYxIwjhQ8RhYkTVwAngAkAEAmAGUB6ABlhuqAQsyLTYuMS4wLjEuMbgBA8gBAPgBAZgCAKACAJgDAIgGAZIHAKAHqgWyBwC4BwDCBwDIBwCACAE&sclient=gws-wiz-serp&mstk=AUtExfCgBx5bxTQg5svHcsqkezdJ8ZcIvG_cdgclDN7gM1u_oGNSEq_9ld-p-efdrWqV2HjXDurZqCV1xrxvP_Qk4PecOrHN42W2WnChB_auwIby3p5z_K9KeMaDbYYQweytsM7BAwts605ZaHs_orz6v08l0FIT9b56gIs&csuir=1&udm=50&aioh=3&aep=154&atvm=2&mtid=oUEma97NEdDtyckP6NawgQ0#aof=1
+#   方法一：用 awk（最推荐，无视空文件、无视 BusyBox 语法坑）
+#       awk 'BEGIN{for(i=0;i<100;i++)print ""}1' 目标文件名 > tmp && mv tmp 目标文件名
+#
+# 《bash 找出 某个字符串 在 某个文件中 以行首出现 的行号》
+# https://www.google.com/search?q=bash+%E6%89%BE%E5%87%BA+%E6%9F%90%E4%B8%AA%E5%AD%97%E7%AC%A6%E4%B8%B2+%E5%9C%A8+%E6%9F%90%E4%B8%AA%E6%96%87%E4%BB%B6%E4%B8%AD+%E4%BB%A5%E8%A1%8C%E9%A6%96%E5%87%BA%E7%8E%B0+%E7%9A%84%E8%A1%8C%E5%8F%B7&num=10&sca_esv=0d5ce44cf5509646&pws=0&gl=us&sxsrf=AKL5yDixziJuYXEYeKYgpUeBjINOv7aJUg%3A1797675807172&ei=H1sma5WRCo34yckPisHU2Ak&biw=2560&bih=1305&uact=5&oq=bash+%E6%89%BE%E5%87%BA+%E6%9F%90%E4%B8%AA%E5%AD%97%E7%AC%A6%E4%B8%B2+%E5%9C%A8+%E6%9F%90%E4%B8%AA%E6%96%87%E4%BB%B6%E4%B8%AD+%E4%BB%A5%E8%A1%8C%E9%A6%96%E5%87%BA%E7%8E%B0+%E7%9A%84%E8%A1%8C%E5%8F%B7&gs_lp=Egxnd3Mtd2l6LXNlcnAiSWJhc2gg5om-5Ye6IOafkOS4quWtl-espuS4siDlnKgg5p-Q5Liq5paH5Lu25LitIOS7peihjOmmluWHuueOsCDnmoTooYzlj7cyCBAhGKABGMMESOvzAVCxuwFY8OYBcAR4AZABAZgB2QagAbc3qgEMMi0xNy4wLjEuMS4yuAEDyAEA-AEBmAIFoALTAsICChAAGEcY1gQYsAOYAwCIBgGQBgqSBwU0LjAuMaAHlBSyBwMyLTG4B5ECwgcFMi0xLjTIByiACAE&sclient=gws-wiz-serp
+#   最直接的方法是用 grep 配合 ^（行首锚点）和 -n（显示行号），再切出冒号前的行号：
+#       grep -n "^字符串" 文件名 | cut -d: -f1
+#   常见变体
+#       • 只看行号 + 整行内容：去掉 | cut -d: -f1，直接用 grep -n "^字符串" 文件名。
+#       • 只找首次出现的行号：加上 -m1（或 | head -n 1）：
+#           grep -n -m1 "^字符串" 文件名 | cut -d: -f1
+#       • 字符串里包含正则特殊字符（如 .、[、$、/）：用 awk 做纯字面量前缀匹配更省心，不容易踩转义坑：
+#           awk -v s="字符串" 'index($0, s) == 1 { print NR }' 文件名
+#       • 允许行首有空格或 Tab：把 ^ 改成 ^[[:space:]]*。
+#
+# 《How do I use shell variables in an awk script?》
+# https://stackoverflow.com/questions/19075671/how-do-i-use-shell-variables-in-an-awk-script
+#   variable="line one\nline two"
+#   awk -v var="$variable" 'BEGIN {print var}'
+#   line one
+#   line two
+
 # shellcheck disable=SC1090
-source <(sed '1,/^# HELPER FUNCTIONS #$/d' "$0")
+source <(sed '1,/^# HELPER FUNCTIONS #$/d' "$0" | awk -v var="$(grep -n "^# HELPER FUNCTIONS #" "$0" | cut -d: -f1 | head -1)" 'BEGIN{for(i=0;i<var;i++)print ""}1')
 
 ###############################################################################
 ## is_not_running() ###########################################################
@@ -935,8 +968,51 @@ function tar_old_files() {
     local -r ListFPathTemp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX")
     local timemarkPattern=".2???????_??????"
     if [[ "${targetFPathMatchingPattern: -1}" == "." ]]; then timemarkPattern="2???????_??????"; fi
-    lsViaWildcards "${targetFPathMatchingPattern}"                    >"${ListFPathTemp}" 2>/dev/null
-    lsViaWildcards "${targetFPathMatchingPattern}${timemarkPattern}"  >>"${ListFPathTemp}" 2>/dev/null
+
+    # https://www.google.com/search?q=%E9%80%9A%E8%BF%87%E5%8F%98%E9%87%8F%E4%BC%A0%E9%80%92%E9%80%9A%E9%85%8D%E7%AC%A6%E5%92%8C%E7%A9%BA%E6%A0%BC+%E7%BB%99+ls&num=10&sca_esv=8a5d9e18ff23fe5f&pws=0&gl=us&sxsrf=AKL5yDjQmCCLuzA0R4GNS7EEvzH3M26n8Q%3A1797763398594&ei=RrEna6zmI6v2yckPvqCGwAE&biw=2560&bih=1305&uact=5&oq=%E9%80%9A%E8%BF%87%E5%8F%98%E9%87%8F%E4%BC%A0%E9%80%92%E9%80%9A%E9%85%8D%E7%AC%A6%E5%92%8C%E7%A9%BA%E6%A0%BC+%E7%BB%99+ls&gs_lp=Egxnd3Mtd2l6LXNlcnAiK-mAmui_h-WPmOmHj-S8oOmAkumAmumFjeespuWSjOepuuagvCDnu5kgbHNI_2BQ8kZYgV1wA3gAkAEAmAHwAaABkRKqAQQyLTEwuAEDyAEA-AEBmAIBoALsAcICBRAAGO8FmAMAiAYBkgcDMi0xoAeuBbIHAzItMbgH7AHCBwMwLjHIBwKACAE&sclient=gws-wiz-serp
+    # 在 Shell 中同时保留变量的空格保护并展开通配符，最安全的方法是使用 Bash 数组，或者将路径拆分后对固定部分加双引号、对通配符部分不加引号。
+    # 直接使用单个字符串变量（如 ls "$var" 或 ls $var）无法同时满足这两个需求：加双引号会阻止通配符展开，不加双引号会导致空格被拆分。
+    #
+    # 方法一：使用数组（推荐，最安全）
+    #
+    #     数组在赋值时直接完成通配符展开，完美保留文件名中的空格：
+    #         # 定义数组时，引号保护空格，不加引号的部分展开通配符
+    #         files=("my folder/"*.txt)
+    #
+    #         # 传递给 ls 时使用 "${files[@]}" 保留每个元素的完整性
+    #         ls -l "${files[@]}"
+    #     提示：如果担心没有匹配到任何文件，可在前面加上 shopt -s nullglob，避免将字面量 * 传给 ls。
+    #
+    # 方法二：部分加引号（适合简单路径变量）
+    #
+    #     如果变量只存储包含空格的目录或前缀，可以在调用 ls 时只给变量加双引号，把通配符放在引号外面：
+    #         dir="my folder"
+    #         prefix="test file"
+    #
+    #         # 变量在引号内保护空格，* 在引号外正常展开
+    #         ls -l "$dir"/"$prefix"*.txt
+    #
+    # 方法三：临时修改 IFS（兼容 POSIX sh）
+    #
+    #     如果脚本必须运行在不支持数组的纯 sh 环境中，可以临时将内部字段分隔符 IFS 设为换行符，禁止按空格分词：
+    #         pattern="my folder/*.txt"
+    #
+    #         OLD_IFS="$IFS"
+    #         IFS=$'\n'
+    #         # 禁用分词后，不加引号即可展开通配符且不拆分空格
+    #         ls -l $pattern
+    #         IFS="$OLD_IFS"
+    #
+    # 常见误区对比
+    #
+    # 写法              结果                原因
+    # ls "$var"         报错找不到文件      双引号屏蔽了 * 的通配符功能，将其视为普通字符
+    # ls $var	        报错找不到文件      空格导致路径被拆分成多个参数（如 my 和 folder/*.txt）
+    # eval "ls $var"    存在安全风险        若变量包含分号或反引号等特殊字符，会触发命令注入
+    local -r OLD_IFS="$IFS"; IFS=$'\n'
+    ls -t -r -1 ${targetFPathMatchingPattern}                    > "${ListFPathTemp}" 2>/dev/null
+    ls -t -r -1 ${targetFPathMatchingPattern}${timemarkPattern} >> "${ListFPathTemp}" 2>/dev/null
+    IFS="$OLD_IFS"
     CombileSpacesAndTrimFile "${ListFPathTemp}"
     # https://stackoverflow.com/questions/9964823/how-to-check-if-a-file-is-empty-in-bash
     if ! [ -s "${ListFPathTemp}" ]; then return; fi
@@ -1562,7 +1638,7 @@ function fnFile2Table() {
     # arrFilepaths
     local -i j=-1
     local -a arrFilepaths
-    readarray -t arrFilepaths < <( lsViaWildcards "${sTarFPath}.loop6.2???????_??????" 2>/dev/null )
+    readarray -t arrFilepaths < <( ls -t -r -1  "${sTarFPath}".loop6.2???????_?????? 2>/dev/null )
     local -ri nFPathCounts=${#arrFilepaths[@]}
     for (( j=0; j<nFPathCounts; j++ )); do
         local sFPath=${arrFilepaths[j]}
@@ -2158,32 +2234,6 @@ function are_there_spaces_in_string() {
 #     else
 #        echo "No matches"
 #     fi
-
-###############################################################################
-## function: lsViaWildcards ###################################################
-###############################################################################
-function lsViaWildcards() {
-    local -r pattern="$1"
-    local -r old_nullglob=$(shopt -p nullglob)
-    # https://www.google.com/search?q=%E5%8F%96%E5%BE%97+shopt+nullglob%E7%9A%84%E7%8A%B6%E6%80%81
-    # https://www.google.com/search?q=%E5%9C%A8bash+%E7%9A%84ls+%E5%91%BD%E4%BB%A4+%E6%80%8E%E4%B9%88+%E5%A4%84%E7%90%86+%E9%82%A3%E4%BA%9B+%E5%8F%98%E9%87%8F%E4%B8%AD%E5%B8%A6%E6%9C%89%E7%A9%BA%E6%A0%BC%E5%92%8C%E9%80%9A%E9%85%8D%E7%AC%A6%E7%9A%84+%E8%B7%AF%E5%BE%84
-    # 如果变量里存的是完整匹配模式，推荐直接用数组接收匹配结果 {{
-    if ! shopt -q nullglob; then
-        shopt -s nullglob # 防止匹配不到时原样输出通配符
-    fi
-    files=( $pattern )
-    # }}
-    ls -t -r -1 "${files[@]}" 2>/dev/null
-    eval "$old_nullglob"
-}
-# -----------------------------------------------------------------------------
-# # Test Case:
-#     targetFPathMatchingPattern="/etc/openclash/loop6.bak/ClashNodeSubcri.loop6"
-#     timemarkPattern=".2???????_??????"
-#     lsViaWildcards "${targetFPathMatchingPattern}"
-#     echo +++++++++++++++++++++++++++++++++++++++++++++
-#     lsViaWildcards "${targetFPathMatchingPattern}${timemarkPattern}"
-#     exit 0
 
 ###############################################################################
 ##################################### END #####################################
