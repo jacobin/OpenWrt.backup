@@ -150,7 +150,7 @@ fi
 #     [ "$(pwd -P)" != "$(cd "${DIR0}" 2>/dev/null && pwd -P)" ]
 # 对其中的所有的双引号进行\转义
 #     [ \"$(pwd -P)\" != \"$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]
-# 再对其中恰在其位的$进行\转义
+# 再对其中恰在其位的，亦即运行指令(之前的，$，进行\转义
 #     [ \"$(pwd -P)\" != \"\$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]
 # 条件取反得
 #     [ \"$(pwd -P)\" = \"\$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]
@@ -970,7 +970,7 @@ function tar_old_files() {
 
     local -r folder1="$(dirname "${tarFPath}")"
     local -r folder2="$(dirname "${targetFPathMatchingPattern}")"
-    ASSERT "[[ ${folder1} == ${folder2} ]]" "\"${folder1}\" and \"${folder2}\" must have the same parent folder"
+    ASSERT "[[ \"${folder1}\" == \"${folder2}\" ]]" "\"${folder1}\" and \"${folder2}\" must have the same parent folder"
     ASSERT "! [[ ${targetFPathMatchingPattern} == *\"${tarFPath}\"* || ${tarFPath} == *\"${targetFPathMatchingPattern}\"* ]]" "It must be ensured that \"${tarFPath}\" is not in the pattern matching of \"${targetFPathMatchingPattern}\""
 
     if [ -f "${tarFPath}.tar.gz" ]; then
