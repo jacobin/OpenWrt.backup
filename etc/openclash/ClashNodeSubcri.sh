@@ -141,6 +141,22 @@ if are_there_spaces_in_string "${DIR0}"; then
     singleton_clean_up 1
 fi
 
+if [ "$(pwd -P)" != "$(cd "${DIR0}" 2>/dev/null && pwd -P)" ]; then
+    cd "${DIR0}" &>/dev/null
+fi
+
+############################################################################ {{
+# 由以上的if
+#     [ "$(pwd -P)" != "$(cd "${DIR0}" 2>/dev/null && pwd -P)" ]
+# 对其中的所有的双引号进行\转义
+#     [ \"$(pwd -P)\" != \"$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]
+# 再对其中恰在其位的$进行\转义
+#     [ \"$(pwd -P)\" != \"\$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]
+# 条件取反得
+#     [ \"$(pwd -P)\" = \"\$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]
+ASSERT "[ \"$(pwd -P)\" = \"\$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]" "This script is restricted to running only within directory '${DIR0}'."
+############################################################################ }}
+
 declare -r -a cmds=("yq" "cat" "curl" "wget" "grep" "sed" "xargs" "sort" "uniq"
                     "tee" "mv" "rm" "cp" "awk" "base64" "ln" "flock" "date"
                     "ls" "cut" "expr" "gzip" "eval" "python" "file" "nc" "uci")
@@ -906,6 +922,7 @@ function ASSERT() {
     local -r condition="$1"
     local -r message="${2:-Assertion failed!}"
 
+  # echo "$condition"
     if ! eval "$condition"; then
         fnStacktrace "failed: ${message}"
         singleton_clean_up 1
