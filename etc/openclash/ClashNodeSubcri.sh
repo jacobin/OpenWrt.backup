@@ -1,6 +1,29 @@
 #!/bin/bash
 
 ###############################################################################
+## 工具检查 ###################################################################
+###############################################################################
+declare missing_commands
+declare allcmdok=true
+declare -r -a cmds=( "awk" "base64" "basename" "cat" "cd" "cp" "curl" "cut"
+                     "date" "ls" "dirname" "eval" "exec" "expr" "file"
+                     "flock" "grep" "gzip" "head" "ln" "mv" "nc" "ntpd"
+                     "printf" "pwd" "python" "readlink" "rm" "sed" "sort"
+                     "source" "tee" "uci" "uniq" "wget" "xargs" "yq" )
+declare cmd
+for cmd in "${cmds[@]}"; do
+    if ! command -v "${cmd}" &>/dev/null; then
+        missing_commands="${missing_commands}\n\t${cmd}"
+        allcmdok=false
+    fi
+done
+
+if ! $allcmdok; then
+    echo -e "None of the following commands are installed on this OS.${missing_commands}\nExit the system now"
+    exit 1
+fi
+
+###############################################################################
 ## 基本的系统准入检查 #########################################################
 ###############################################################################
 # https://www.google.com/search?q=sh+%E5%88%A4%E6%96%AD+%E6%98%AF%E4%B8%8D%E6%98%AF+bash
@@ -14,8 +37,8 @@ fi
 declare -r MyBASHV=${BASH_VERSION%%(*}
 declare -r TARGETV="5.1.16"
 # 若较小的版本排在第一行，说明 MyBASHV >= TARGETV
-if ! { [[ "$MyBASHV" == "$TARGETV" ]] || [[ "$(printf '%s\n%s\n' "$TARGETV" "$MyBASHV" | sort -V | head -n1)" == "$TARGETV" ]]; }; then
-    echo "This version of bash is below the minimum requirement of ${MyBASHV}."
+if ! { [[ "${MyBASHV}" == "${TARGETV}" ]] || [[ "$(printf '%s\n%s\n' "${TARGETV}" "${MyBASHV}" | sort -V | head -n1)" == "${TARGETV}" ]]; }; then
+    echo "This version of bash ${MyBASHV} is below the minimum requirement of ${TARGETV}."
     exit 0
 fi
 
@@ -141,6 +164,7 @@ if are_there_spaces_in_string "${DIR0}"; then
     singleton_clean_up 1
 fi
 
+# https://www.google.com/search?q=bash+%E5%88%A4%E6%96%AD+%E5%BD%93%E5%89%8D%E7%9B%AE%E5%BD%95%E6%98%AF%E4%B8%8D%E6%98%AF+%E7%AD%89%E4%BA%8E+%E6%9F%90%E4%B8%AA%E7%9B%AE%E5%BD%95&pws=0&gl=us&gws_rd=cr
 if [ "$(pwd -P)" != "$(cd "${DIR0}" 2>/dev/null && pwd -P)" ]; then
     cd "${DIR0}" &>/dev/null
 fi
@@ -156,17 +180,6 @@ fi
 #     [ \"$(pwd -P)\" = \"\$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]
 ASSERT "[ \"$(pwd -P)\" = \"\$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]" "This script is restricted to running only within directory '${DIR0}'."
 ############################################################################ }}
-
-declare -r -a cmds=("yq" "cat" "curl" "wget" "grep" "sed" "xargs" "sort" "uniq"
-                    "tee" "mv" "rm" "cp" "awk" "base64" "ln" "flock" "date"
-                    "ls" "cut" "expr" "gzip" "eval" "python" "file" "nc" "uci")
-declare cmd
-for cmd in "${cmds[@]}"; do
-    if ! command -v "${cmd}" &>/dev/null; then
-        tee_echo "\tThe CLT ${cmd} is not installed on the system."
-        singleton_clean_up 1
-    fi
-done
 
 python -c "import PyYAML" &>/dev/null || ( pip install PyYAML &>/dev/null || ( tee_echo "Python installation of PyYAML failed"; singleton_clean_up 1 ) )
 
