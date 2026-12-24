@@ -3,13 +3,48 @@
 ###############################################################################
 ## 工具检查 ###################################################################
 ###############################################################################
+# https://www.google.com/search?q=%E6%80%8E%E4%B9%88+%E6%A3%80%E6%9F%A5+bash+%E8%84%9A%E6%9C%AC+%E9%87%8C+%E7%94%A8%E4%BA%86+%E5%93%AA%E4%BA%9B+%E5%91%BD%E4%BB%A4%EF%BC%9F
+#   strace -f -e execve bash script.sh
+
+#******************************************************************************
+#--- 如何导出脚本/程序所用到的『子脚本/程序』？ -------------------------------
+#    #!/bin/bash
+#
+#    #---------------------------------------------------------------------
+#    # https://www.google.com/search?q=bash+%E5%A6%82%E4%BD%95+%E4%BB%8E+strace+%E7%9A%84execve%E4%B8%AD+%E8%90%83%E5%8F%96+%E6%89%80%E6%9C%89%E7%9A%84+%E5%91%BD%E4%BB%A4%E6%96%87%E4%BB%B6%E5%90%8D&num=10&sca_esv=ae5c3902509b40ff&pws=0&gl=us&biw=2560&bih=1305&sxsrf=AKL5yDiBjRN-10zDa0KjFGT4uzdI6v8fEA%3A1798031056271&ei=0MYra7WDELWS0PEPpIaL6QQ&uact=5&oq=bash+%E5%A6%82%E4%BD%95+%E4%BB%8E+strace+%E7%9A%84execve%E4%B8%AD+%E8%90%83%E5%8F%96+%E6%89%80%E6%9C%89%E7%9A%84+%E5%91%BD%E4%BB%A4%E6%96%87%E4%BB%B6%E5%90%8D&gs_lp=Egxnd3Mtd2l6LXNlcnAiRGJhc2gg5aaC5L2VIOS7jiBzdHJhY2Ug55qEZXhlY3Zl5LitIOiQg-WPliDmiYDmnInnmoQg5ZG95Luk5paH5Lu25ZCNMggQABjvBRiwAzIIEAAY7wUYsAMyCBAAGO8FGLADMggQABjvBRiwAzILEAAYgAQYogQYsANI9ktQlkZYlkZwAngAkAEAmAEAoAEAqgEAuAEDyAEA-AEBmAICoAIXmAMAiAYBkAYFkgcBMqAHALIHALgHAMIHBTItMS4xyAcNgAgB&sclient=gws-wiz-serp
+#    # bash 如何 从 strace 的execve中 萃取 所有的 命令文件名？
+#    #
+#    # 用 strace -f -e trace=execve 抓取所有子进程和孙进程的 execve 调用（详情可参考 OSCHINA 的 strace 过滤指南），再用 sed/awk 抽出第一个路径参数，最后用 basename（或 awk）取文件名：
+#    #     strace -f -e trace=execve -o /tmp/trace.log -- <你的命令>
+#    #     # 1. 提取所有执行过的命令文件名（去重、按出现顺序或排序）
+#    #     sed -n 's/.*execve("\([^"]*\)".*/\1/p' /tmp/trace.log \
+#    #       | xargs -r -n1 basename \
+#    #       | sort -u
+#    #
+#    # 常见进阶用法
+#    # * 只看成功的调用（排除 ENOENT 等探测性失败，比如 PATH 查找）：
+#    #     grep -E 'execve\("[^"]+".* = 0$' /tmp/trace.log \
+#    #       | sed -n 's/.*execve("\([^"]*\)".*/\1/p' \
+#    #       | xargs -r -n1 basename \
+#    #       | sort -u
+#    # * 保留完整路径并统计次数：
+#    #     sed -n 's/.*execve("\([^"]*\)".*/\1/p' /tmp/trace.log \
+#    #       | sort | uniq -c | sort -nr
+#    # * 处理多线程交错输出（strace -f 偶发 <unfinished ...> / <... resuming>）：先用 grep 'execve(' 过滤，或改用 strace -ff -o /tmp/trace 按 PID 分文件后再汇总。
+#    # * 直接从已有日志处理（不重跑命令）：把上面的管道直接接在 cat trace.log 后面即可。
+#
+#    #---------------------------------------------------------------------
+#    # https://www.google.com/search?q=bash+%E5%A6%82%E4%BD%95+%E4%BB%8E+strace+%E7%9A%84execve%E4%B8%AD+%E8%90%83%E5%8F%96+%E6%89%80%E6%9C%89%E7%9A%84%E5%91%BD%E4%BB%A4&num=10&sca_esv=ae5c3902509b40ff&pws=0&gl=us&sxsrf=AKL5yDhvvvYcb-Dpi9AbHAvnYWUxCw8XKA%3A1798024404869&ei=1Kwra9XHNJyNm9cP9-676AY&biw=2560&bih=1305&uact=5&oq=bash+%E5%A6%82%E4%BD%95+%E4%BB%8E+strace+%E7%9A%84execve%E4%B8%AD+%E8%90%83%E5%8F%96+%E6%89%80%E6%9C%89%E7%9A%84%E5%91%BD%E4%BB%A4&gs_lp=Egxnd3Mtd2l6LXNlcnAiOmJhc2gg5aaC5L2VIOS7jiBzdHJhY2Ug55qEZXhlY3Zl5LitIOiQg-WPliDmiYDmnInnmoTlkb3ku6QyBRAAGO8FMgUQABjvBTIFEAAY7wUyCBAAGIkFGKIEMggQABiABBiiBEiVxwFQoqEBWO7CAXACeACQAQCYAcsDoAHrN6oBBjMtNC4xM7gBA8gBAPgBAZgCB6ACgxHCAggQABjvBRiwA5gDAIgGAZAGBZIHBTIuNC01oAexJbIHAzQtNbgH8xDCBwMyLTfIBx2ACAE&sclient=gws-wiz-serp
+#    strace -f -s 10000 -e trace=execve -o "$1.log" "$1"
+#    sed -n 's/.*execve("\([^"]*\)".*/\1/p' "$1.log" | xargs -r -n1 basename  | sort -u > "$1.result"
+#------------------------------------------------------------------------------
 declare missing_commands
 declare allcmdok=true
 declare -r -a cmds=( "awk" "base64" "basename" "cat" "cd" "cp" "curl" "cut"
-                     "date" "ls" "dirname" "eval" "exec" "expr" "file"
-                     "flock" "grep" "gzip" "head" "ln" "mv" "nc" "ntpd"
-                     "printf" "pwd" "python" "readlink" "rm" "sed" "sort"
-                     "source" "tee" "uci" "uniq" "wget" "xargs" "yq" )
+                     "date" "ln" "ls" "dirname" "eval" "exec" "expr" "find" "file"
+                     "flock" "grep" "gzip" "head" "ln" "mkdir" "mktemp" "mv" "nc" "ntpd"
+                     "ping" "pip" "printf" "pwd" "python" "readlink" "rm" "sed" "sha256sum" "sort"
+                     "source" "stat" "tar" "tee" "tr" "uci" "uniq" "wc" "wget" "xargs" "yq" )
 declare cmd
 for cmd in "${cmds[@]}"; do
     if ! command -v "${cmd}" &>/dev/null; then
@@ -22,6 +57,126 @@ if ! $allcmdok; then
     echo -e "None of the following commands are installed on this OS.${missing_commands}\nExit the system now"
     exit 1
 fi
+
+#******************************************************************************
+#--- 如何查这些脚本/程序/指令的绝对路径、链接指向路径及其时间 -----------------
+#    #!/bin/bash
+#
+#    declare -a cmds=(
+#                      "awk"
+#                      "base64"
+#                      "basename"
+#                      "cat"
+#                      "cd"
+#                      "cp"
+#                      "curl"
+#                      "cut"
+#                      "date"
+#                      "ln"
+#                      "ls"
+#                      "dirname"
+#                      "eval"
+#                      "exec"
+#                      "expr"
+#                      "find"
+#                      "file"
+#                      "flock"
+#                      "grep"
+#                      "gzip"
+#                      "head"
+#                      "ln"
+#                      "mkdir"
+#                      "mktemp"
+#                      "mv"
+#                      "nc"
+#                      "ntpd"
+#                      "ping"
+#                      "pip"
+#                      "printf"
+#                      "pwd"
+#                      "python"
+#                      "readlink"
+#                      "rm"
+#                      "sed"
+#                      "sha256sum"
+#                      "sort"
+#                      "source"
+#                      "stat"
+#                      "tar"
+#                      "tee"
+#                      "tr"
+#                      "uci"
+#                      "uniq"
+#                      "wc"
+#                      "wget"
+#                      "xargs"
+#                      "yq"
+#                    )
+#    echo "command,path,datetime,which,realdatetime"
+#    for cmd in "${cmds[@]}"; do
+#        unset path mtime realpath rtime
+#        path=$( which "${cmd}" )
+#        if ! [ -z "${path}" ]; then
+#            mtime=$(date -d "@$(stat -c '%Y' ${path})" '+%Y-%m-%d %H:%M:%S')
+#            realpath=$(readlink -f "${path}")
+#            if [[ "${path}" != "${realpath}" ]]; then
+#                rtime=$(date -d "@$(stat -c '%Y' ${realpath})" '+%Y-%m-%d %H:%M:%S')
+#            else
+#                unset realpath rtime
+#            fi
+#        fi
+#        echo ${cmd},${path},${mtime},${realpath},${rtime}
+#    done
+#------------------------------------------------------------------------------
+#    command,   path,               datetime,            which,                         realdatetime
+#    eval,      ,                   ,                    ,
+#    exec,      ,                   ,                    ,
+#    cd,        ,                   ,                    ,
+#    source,    ,                   ,                    ,
+#    file,      /usr/bin/file,      2020-06-26 08:36:42, ,
+#    uci,       /sbin/uci,          2021-06-30 22:02:26, ,
+#    curl,      /usr/bin/curl,      2022-10-10 23:12:12, ,
+#    pip,       /usr/bin/pip,       2026-01-07 14:30:24, ,
+#    yq,        /usr/bin/yq,        2023-04-06 18:54:23, ,
+#    date,      /bin/date,          2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    grep,      /bin/grep,          2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    gzip,      /bin/gzip,          2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    ln,        /bin/ln,            2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    ln,        /bin/ln,            2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    ls,        /bin/ls,            2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    mkdir,     /bin/mkdir,         2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    mktemp,    /bin/mktemp,        2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    mv,        /bin/mv,            2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    ping,      /bin/ping,          2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    pwd,       /bin/pwd,           2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    rm,        /bin/rm,            2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    sed,       /bin/sed,           2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    tar,       /bin/tar,           2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    awk,       /usr/bin/awk,       2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    basename,  /usr/bin/basename,  2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    cut,       /usr/bin/cut,       2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    dirname,   /usr/bin/dirname,   2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    expr,      /usr/bin/expr,      2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    find,      /usr/bin/find,      2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    flock,     /usr/bin/flock,     2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    head,      /usr/bin/head,      2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    cat,       /bin/cat,           2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    printf,    /usr/bin/printf,    2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    readlink,  /usr/bin/readlink,  2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    sha256sum, /usr/bin/sha256sum, 2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    sort,      /usr/bin/sort,      2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    tee,       /usr/bin/tee,       2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    tr,        /usr/bin/tr,        2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    uniq,      /usr/bin/uniq,      2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    wc,        /usr/bin/wc,        2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    xargs,     /usr/bin/xargs,     2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    cp,        /bin/cp,            2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    ntpd,      /usr/sbin/ntpd,     2026-03-18 10:12:23, /bin/busybox,                  2022-01-0321:28:13
+#    nc,        /usr/bin/nc,        2026-12-05 12:42:58, /usr/bin/netcat,               2021-02-2501:26:05
+#    python,    /usr/bin/python,    2021-06-30 22:02:26, /usr/bin/python3.9,            2021-06-3022:02:26
+#    base64,    /bin/base64,        2021-06-30 22:02:26, /usr/libexec/base64-coreutils, 2021-06-3022:02:26
+#    stat,      /bin/stat,          2026-12-17 11:53:46, /usr/libexec/stat-coreutils,   2021-02-2501:26:05
+#    wget,      /usr/bin/wget,      2021-06-30 22:02:26, /usr/libexec/wget-ssl,         2021-06-3022:02:26
 
 ###############################################################################
 ## 基本的系统准入检查 #########################################################
@@ -212,7 +367,7 @@ for fiLe in "${existing_files[@]}"; do
 done
 
 file_hash=$(sha256sum "${DIR0}/${baseName}.etc_config_openclash.const" 2>/dev/null | awk '{print $1}')
-if [ "$file_hash" != "2c92ca6c301f7a927821002bfc43ba26988d314ef869645c6b3e2a29a6ab44f1" ]; then
+if [ "$file_hash" != "ea9a93132a9fc2ba28d5c21dcd2e0668088c78fbdded072348ad5c9628f58609" ]; then
     tee_echo "\tThe SHA256 of file \"${DIR0}/${baseName}.etc_config_openclash.const\" is incorrect, please check"
     singleton_clean_up 1
 fi
@@ -313,7 +468,6 @@ declare -r -a dnsServers=("211.136.192.6"
                           "114.114.115.119"
                           "211.138.180.2"
                           "211.138.180.3"
-                          "211.136.192.6"
                           "211.136.20.203")
 declare dns
 for dns in "${dnsServers[@]}"; do
