@@ -452,7 +452,7 @@ unset clashConfigNames
 
 tee_echo "Check for available domain name servers"
 ###############################################################################
-## 检查有否可用的域名服务器 ###################################################
+## 检查有否可用并且是最快的域名服务器 #########################################
 ###############################################################################
 declare directDns=''
 declare -r -a dnsServers=("211.136.192.6"
@@ -469,13 +469,7 @@ declare -r -a dnsServers=("211.136.192.6"
                           "211.138.180.2"
                           "211.138.180.3"
                           "211.136.20.203")
-declare dns
-for dns in "${dnsServers[@]}"; do
-    if checkIP "${dns}"; then
-        directDns=${dns}
-        break;
-    fi
-done
+directDns=$( seleFastestDns "qq.com" "${dnsServers[@]}" )
 if [ -z "${directDns}" ]; then
     tee_echo "\tNo available DNS."; singleton_clean_up 1;
 fi
@@ -1399,7 +1393,7 @@ function checkIP() {
     local -i rc=-1
     ((count = 3))                           # Maximum number to try.
     while [[ $count -ne 0 ]] ; do
-        ping -c 1 "${ip}"  &>/dev/null          # Try once.
+        ping -c 1 "${ip}"  &>/dev/null      # Try once.
         rc=$?
         if [[ $rc -eq 0 ]] ; then
             ((count = 1))                   # If okay, flag loop exit.
@@ -1428,6 +1422,83 @@ function checkIP() {
 #     else
 #         echo "114.114.114.114" is bad.
 #     fi
+
+###############################################################################
+######################### function: seleFastestDns ############################
+###############################################################################
+#    # https://www.google.com/search?q=bash+%E6%B5%8B%E8%AF%95+%E4%B8%80%E7%BB%84+%E5%9F%9F%E5%90%8D%E6%9C%8D%E5%8A%A1%E5%99%A8+%E5%B9%B6%E8%BF%94%E5%9B%9E+%E6%9C%80%E5%BF%AB%E7%9A%84%E4%B8%80%E4%B8%AA&pws=0&gl=us&gws_rd=cr
+#    # https://www.google.com/search?q=bash+%E6%8A%8A+%E4%BB%8E%E7%AC%AC%E4%BA%8C%E4%B8%AA%E5%BC%80%E5%A7%8B%E7%9A%84%E5%8F%82%E6%95%B0+%E5%AD%98%E5%85%A5+%E6%95%B0%E7%BB%84&pws=0&gl=us&gws_rd=cr
+#    # 要测试的 DNS 服务器列表
+#    DNS_SERVERS=("${@:2}")
+#
+#    # 用于测试解析的域名
+#    declare -r TEST_DOMAIN="$1"
+#
+#    fastest_dns=""
+#    min_time=999999
+#
+#    echo "正在测试 DNS 服务器响应速度 (测试域名: $TEST_DOMAIN)..."
+#    echo "----------------------------------------"
+#
+#    for dns in "${DNS_SERVERS[@]}"; do
+#        # 使用 dig 查询并提取 Query time (毫秒)
+#        query_time=$(dig @"$dns" "$TEST_DOMAIN" +time=2 +tries=1 +stats 2>/dev/null | grep "Query time:" | awk '{print $4}')
+#
+#        # 判断是否查询成功（返回纯数字）
+#        if [[ "$query_time" =~ ^[0-9]+$ ]]; then
+#            printf "%-15s : %s ms\n" "$dns" "$query_time"
+#            if [ "$query_time" -lt "$min_time" ]; then
+#                min_time=$query_time
+#                fastest_dns=$dns
+#            fi
+#        else
+#            printf "%-15s : 超时或失败\n" "$dns"
+#        fi
+#    done
+#
+#    echo "----------------------------------------"
+#    if [ -n "$fastest_dns" ]; then
+#        echo "最快的 DNS 服务器是: $fastest_dns (${min_time} ms)"
+#    else
+#        echo "所有 DNS 服务器均测试失败。"
+#    fi
+# -----------------------------------------------------------------------------
+function seleFastestDns() {
+    # https://www.google.com/search?q=bash+%E6%B5%8B%E8%AF%95+%E4%B8%80%E7%BB%84+%E5%9F%9F%E5%90%8D%E6%9C%8D%E5%8A%A1%E5%99%A8+%E5%B9%B6%E8%BF%94%E5%9B%9E+%E6%9C%80%E5%BF%AB%E7%9A%84%E4%B8%80%E4%B8%AA&pws=0&gl=us&gws_rd=cr
+    # https://www.google.com/search?q=bash+%E6%8A%8A+%E4%BB%8E%E7%AC%AC%E4%BA%8C%E4%B8%AA%E5%BC%80%E5%A7%8B%E7%9A%84%E5%8F%82%E6%95%B0+%E5%AD%98%E5%85%A5+%E6%95%B0%E7%BB%84&pws=0&gl=us&gws_rd=cr
+    DNS_SERVERS=("${@:2}")
+    declare -r TEST_DOMAIN="$1"
+    fastest_dns=""
+    min_time=999999
+    for dns in "${DNS_SERVERS[@]}"; do
+        query_time=$(dig @"$dns" "$TEST_DOMAIN" +time=2 +tries=1 +stats 2>/dev/null | grep "Query time:" | awk '{print $4}')
+        if [[ "$query_time" =~ ^[0-9]+$ ]]; then
+            if [ "$query_time" -lt "$min_time" ]; then
+                min_time=$query_time
+                fastest_dns=$dns
+            fi
+        fi
+    done
+    echo "$fastest_dns"
+}
+# -----------------------------------------------------------------------------
+# # Test Case:
+#     declare -r -a dnsServers=("211.139.136.68"
+#                               "211.136.192.6"
+#                               "114.114.114.114"
+#                               "114.114.115.115"
+#                               "223.5.5.5"
+#                               "223.6.6.6"
+#                               "119.29.29.29"
+#                               "1.2.4.8"
+#                               "210.2.4.8"
+#                               "114.114.114.119"
+#                               "114.114.115.119"
+#                               "211.138.180.2"
+#                               "211.138.180.3"
+#                               "211.136.20.203")
+#     result=$( seleFastestDns yahoo.com "${dnsServers[@]}" )
+#     echo $result
 
 ###############################################################################
 ########################### function: trimstring ##############################
