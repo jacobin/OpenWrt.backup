@@ -455,21 +455,26 @@ tee_echo "Check for available domain name servers"
 ## 检查有否可用并且是最快的域名服务器 #########################################
 ###############################################################################
 declare directDns=''
-declare -r -a dnsServers=("211.136.192.6"
-                          "211.139.136.68"
-                          "114.114.114.114"
-                          "114.114.115.115"
-                          "223.5.5.5"
-                          "223.6.6.6"
-                          "119.29.29.29"
-                          "1.2.4.8"
-                          "210.2.4.8"
-                          "114.114.114.119"
-                          "114.114.115.119"
-                          "211.138.180.2"
-                          "211.138.180.3"
-                          "211.136.20.203")
-directDns=$( seleFastestDns "qq.com" "${dnsServers[@]}" )
+if ! [ -f "${DIR0}/collectdns3gsearch.result.txt" ]; then
+    declare -r -a dnsServers=("211.136.192.6"
+                              "211.139.136.68"
+                              "114.114.114.114"
+                              "114.114.115.115"
+                              "223.5.5.5"
+                              "223.6.6.6"
+                              "119.29.29.29"
+                              "1.2.4.8"
+                              "210.2.4.8"
+                              "114.114.114.119"
+                              "114.114.115.119"
+                              "211.138.180.2"
+                              "211.138.180.3"
+                              "211.136.20.203")
+    directDns=$( seleFastestDns "qq.com" "${dnsServers[@]}" )
+else
+    directDns=$( ExternalDns "${DIR0}/collectdns3gsearch.result.txt" 100 )
+fi
+
 if [ -z "${directDns}" ]; then
     tee_echo "\tNo available DNS."; singleton_clean_up 1;
 fi
@@ -1499,6 +1504,20 @@ function seleFastestDns() {
 #                               "211.136.20.203")
 #     result=$( seleFastestDns yahoo.com "${dnsServers[@]}" )
 #     echo $result
+
+###############################################################################
+########################### function: ExternalDns #############################
+###############################################################################
+function ExternalDns() {
+    local -r externalDnsFile=$1
+    local -ri threshold=$2
+    ASSERT "[ -f \"${externalDnsFile}\" ]" "The file '${externalDnsFile}', which stores the dig values ​​for DNS, does not exist."
+    ASSERT "isdigit \"${threshold}\"" "The threshold must be a number."
+    mapfile -t records < <( awk -F',' -v val="$threshold" '$2 < val' "${externalDnsFile}" )
+    if (( 0 < ${#records[@]} )); then
+        echo "${records[0]}" | cut -d',' -f1
+    fi
+}
 
 ###############################################################################
 ########################### function: trimstring ##############################
