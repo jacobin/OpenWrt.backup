@@ -178,6 +178,22 @@ fi
 #    stat,      /bin/stat,          2026-12-17 11:53:46, /usr/libexec/stat-coreutils,   2021-02-2501:26:05
 #    wget,      /usr/bin/wget,      2021-06-30 22:02:26, /usr/libexec/wget-ssl,         2021-06-3022:02:26
 
+#------------------------------------------------------------------------------
+declare -r fptmp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.1.XXXXXXXXXXXX")
+opkg list-installed > "${fptmp}" 2>/dev/null
+if ! ( $true \
+       && cat "${fptmp}" | grep "coreutils-sort"   &>/dev/null \
+       && cat "${fptmp}" | grep "coreutils-base64" &>/dev/null \
+       && cat "${fptmp}" | grep "coreutils-stat"   &>/dev/null \
+       && cat "${fptmp}" | grep "netcat"           &>/dev/null \
+       && cat "${fptmp}" | grep "python3"          &>/dev/null \
+       && cat "${fptmp}" | grep "wget-ssl"         &>/dev/null \
+    ); then
+    echo The system is missing required components.
+    exit 0
+fi
+rm -f "${fptmp}" &>/dev/null
+
 ###############################################################################
 ## 基本的系统准入检查 #########################################################
 ###############################################################################
