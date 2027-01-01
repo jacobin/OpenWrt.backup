@@ -1,5 +1,6 @@
 #!/bin/bash
 
+declare -p > phaseVars1.txt
 ###############################################################################
 ## 工具检查 ###################################################################
 ###############################################################################
@@ -58,6 +59,7 @@ if ! $allcmdok; then
     exit 1
 fi
 
+declare -p > phaseVars2.txt
 #******************************************************************************
 #--- 如何查这些脚本/程序/指令的绝对路径、链接指向路径及其时间 -----------------
 #    #!/bin/bash
@@ -194,6 +196,7 @@ if ! ( $true \
 fi
 rm -f "${fptmp}" &>/dev/null
 
+declare -p > phaseVars3.txt
 ###############################################################################
 ## 基本的系统准入检查 #########################################################
 ###############################################################################
@@ -213,6 +216,7 @@ if ! { [[ "${MyBASHV}" == "${TARGETV}" ]] || [[ "$(printf '%s\n%s\n' "${TARGETV}
     exit 0
 fi
 
+declare -p > phaseVars4.txt
 ###############################################################################
 ## 程序流程图 #################################################################
 ###############################################################################
@@ -262,6 +266,7 @@ declare -ri SUBCONVERTER_SLICE_SIZE=5
 
 declare -i i=-1 j=-2
 
+declare -p > phaseVars5.txt
 ###############################################################################
 ## 置函数于脚本文件的末尾 #####################################################
 ###############################################################################
@@ -412,6 +417,7 @@ if (( r != 0 )); then
     singleton_clean_up 1
 fi
 
+declare -p > phaseVars6.txt
 tee_echo "Start running the feedback subsystem"
 ###############################################################################
 ## 开始运行节点链接检测反馈子系统 #############################################
@@ -466,6 +472,7 @@ if (( ${#uniqClashConfigNames[@]} < ${#clashConfigNames[@]} )); then
 fi
 unset clashConfigNames
 
+declare -p > phaseVars7.txt
 tee_echo "Check for available domain name servers"
 ###############################################################################
 ## 检查有否可用并且是最快的域名服务器 #########################################
@@ -534,6 +541,7 @@ rm -f "${DIR0}/${baseName}.loop"? &>/dev/null
 cp -f "${DIR0}/${baseName}.urls.constrict" "${DIR0}/${baseName}.loop1" &>/dev/null
 rm -f "${DIR0}/${baseName}.127.urls" &>/dev/null
 
+declare -p > phaseVars8.txt
 for (( i=1; i<=5; i++ )); do
     tee_echo "Loop${i}"
     if ! [ -f "${DIR0}/${baseName}.loop$i" ]; then break; fi
@@ -651,6 +659,7 @@ for (( i=1; i<=5; i++ )); do
     rm -f "${DATA_DIR}/original/"*".tmp" &>/dev/null
 done
 
+declare -p > phaseVars9.txt
 tee_echo "Convert data files that 'cannot be subscribed to via Openclash' to ${DATA_DIR}/pass2subconverter using base64 encoding."
 ###############################################################################
 ## 把哪些『不能“通过Openclash进行订阅”』的数据文件进行base64的编码转换到${DATA_DIR}/pass2subconverter
@@ -701,6 +710,7 @@ for subscri in "${arrSubscri[@]}"; do
     echo "${WEB_PASS2SUBCONVERTER}/${fname},${fname}" >> "${DIR0}/${baseName}.127.pass2subconverter.urls"
 done
 
+declare -p > phaseVarsA.txt
 tee_echo "Check if the configuration file passes Mihomo's validity check."
 ###############################################################################
 ## 生成 "${DATA_DIR}/filterout_snioff/* #######################################
@@ -769,6 +779,7 @@ done
 # # test coding 2/2
 # exit 0
 
+declare -p > phaseVarsB.txt
 tee_echo "Generate '${DIR0}/${baseName}.etc_config_openclash.mutable'."
 ###############################################################################
 ## 生成 "${DIR0}/${baseName}.etc_config_openclash.mutable" ####################
@@ -856,6 +867,7 @@ if ! [ -z "${fnameMostRecentYaml}" ]; then
     cp -f "${DIR0}/config/${fnameMostRecentYaml}" "${DIR0}/myamlbak/${fnameMostRecentYaml}"
 fi
 
+declare -p > phaseVarsC.txt
 tee_echo "Package redundant config Openclash files. Only 5 external files are left."
 ###############################################################################
 ## 打包多余的config openclash文件。外头只留5个 ################################
@@ -870,6 +882,7 @@ tar_old_files "${DIR0}/config/config_yamls"  "${DIR0}/config/*.yaml."  0 1000
 ###############################################################################
 find "${DIR0}/config" -maxdepth 1 -type f -regex '.*/[0-9]*$*.ya\?ml' -exec rm {} \;
 
+declare -p > phaseVarsD.txt
 tee_echo "Restart Openclash."
 ###############################################################################
 ## 重启 openclash #############################################################
@@ -915,6 +928,7 @@ if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_POR
     fi
 fi
 
+declare -p > phaseVarsE.txt
 counter=0
 tee_echo "Waiting for Clash to start"
 until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
@@ -938,6 +952,7 @@ if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_POR
     tee_echo "Restored the old configuration, but it still failed to start."
 fi
 
+declare -p > phaseVarsF.txt
 tee_echo "Main program finishes running."
 ###############################################################################
 ## 主程序运行结束，程序运行单例清场 ###########################################
