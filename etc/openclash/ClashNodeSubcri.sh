@@ -183,7 +183,11 @@ declare -p > phaseVars2.txt
 #------------------------------------------------------------------------------
 declare -r fptmp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.1.XXXXXXXXXXXX")
 opkg list-installed > "${fptmp}" 2>/dev/null
-if ! ( $true \
+# if    true; then    echo ok; else echo error; fi
+# if !  true; then echo error; else echo    ok; fi
+# if   false; then echo error; else echo    ok; fi
+# if ! false; then    echo ok; else echo error; fi
+if ! ( true \
        && cat "${fptmp}" | grep "coreutils-sort"   &>/dev/null \
        && cat "${fptmp}" | grep "coreutils-base64" &>/dev/null \
        && cat "${fptmp}" | grep "coreutils-stat"   &>/dev/null \
