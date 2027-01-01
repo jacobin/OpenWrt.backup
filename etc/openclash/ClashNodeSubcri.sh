@@ -379,27 +379,27 @@ declare -r -a existing_files=("${DIR0}/${baseName}.urls"
                               "${DIR0}/${baseName}.etc_config_openclash.const"
                               "${DIR0}/${baseName}.sliceyaml.py"
                               "${DIR0}/${baseName}.SortCsvByFiled.py")
-declare fiLe
-for fiLe in "${existing_files[@]}"; do
-    if [ ! -f "${fiLe}" ]; then
-        tee_echo "\tFile \"${fiLe}\" not found!"
+declare aExsFile
+for aExsFile in "${existing_files[@]}"; do
+    if [ ! -f "${aExsFile}" ]; then
+        tee_echo "\tFile \"${aExsFile}\" not found!"
         singleton_clean_up 1
     fi
 done
 
-file_hash=$(sha256sum "${DIR0}/${baseName}.etc_config_openclash.const" 2>/dev/null | awk '{print $1}')
-if [ "$file_hash" != "ea9a93132a9fc2ba28d5c21dcd2e0668088c78fbdded072348ad5c9628f58609" ]; then
+constEtcConfigOpenclash=$(sha256sum "${DIR0}/${baseName}.etc_config_openclash.const" 2>/dev/null | awk '{print $1}'); declare -r constEtcConfigOpenclash
+if [ "$constEtcConfigOpenclash" != "ea9a93132a9fc2ba28d5c21dcd2e0668088c78fbdded072348ad5c9628f58609" ]; then
     tee_echo "\tThe SHA256 of file \"${DIR0}/${baseName}.etc_config_openclash.const\" is incorrect, please check"
     singleton_clean_up 1
 fi
 
 declare -i STATUS_CODE=-1
-declare -i r=-1
+declare -i bashReturn=-1
 #STATUS_CODE=$(curl --output /dev/null --silent --head --write-out "%{http_code}" "http://127.0.0.1)
 #if (( STATUS_CODE != 200 )); then
 # https://unix.stackexchange.com/questions/86556/testing-remote-tcp-port-using-telnet-by-running-a-one-line-command
-(( r=$(bash -c 'exec 3<> /dev/tcp/127.0.0.1/80;echo $?' 2>/dev/null) ))
-if (( r != 0 )); then
+(( bashReturn=$(bash -c 'exec 3<> /dev/tcp/127.0.0.1/80;echo $?' 2>/dev/null) ))
+if (( bashReturn != 0 )); then
     tee_echo "\tWeb service \"http://127.0.0.1\" is not started"
     singleton_clean_up 1
 fi
@@ -411,8 +411,8 @@ if (( STATUS_CODE != 200 )); then
 fi
 
 # https://unix.stackexchange.com/questions/86556/testing-remote-tcp-port-using-telnet-by-running-a-one-line-command
-(( r=$(bash -c 'exec 3<> /dev/tcp/127.0.0.1/'$CVT_PORT';echo $?' 2>/dev/null) ))
-if (( r != 0 )); then
+(( bashReturn=$(bash -c 'exec 3<> /dev/tcp/127.0.0.1/'$CVT_PORT';echo $?' 2>/dev/null) ))
+if (( bashReturn != 0 )); then
     tee_echo "Service \"subconverter:${CVT_PORT}\" is not started!"
     singleton_clean_up 1
 fi
@@ -673,7 +673,7 @@ if [ ${#arrSubscri[@]} -le 0 ]; then
     singleton_clean_up 1
 fi
 
-declare subscri
+declare subscri fname
 for subscri in "${arrSubscri[@]}"; do
     declare -a arrSplit=(${subscri//,/ })
     fname=${arrSplit[1]}
