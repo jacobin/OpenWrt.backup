@@ -41,13 +41,13 @@ declare -p > phaseVars1.txt
 #------------------------------------------------------------------------------
 declare missing_commands
 declare allcmdok=true
-declare -r -a cmds=( "awk" "base64" "basename" "cat" "cd" "cp" "curl" "cut"
+declare -r -a CMDs=( "awk" "base64" "basename" "cat" "cd" "cp" "curl" "cut"
                      "date" "ln" "ls" "dirname" "eval" "exec" "expr" "find" "file"
                      "flock" "grep" "gzip" "head" "ln" "mkdir" "mktemp" "mv" "nc" "ntpd"
                      "ping" "pip" "printf" "pwd" "python" "readlink" "rm" "sed" "sha256sum" "sort"
                      "source" "stat" "tar" "tee" "tr" "uci" "uniq" "wc" "wget" "xargs" "yq" )
 declare cmd
-for cmd in "${cmds[@]}"; do
+for cmd in "${CMDs[@]}"; do
     if ! command -v "${cmd}" &>/dev/null; then
         missing_commands="${missing_commands}\n\t${cmd}"
         allcmdok=false
@@ -59,12 +59,14 @@ if ! $allcmdok; then
     exit 1
 fi
 
+unset allcmdok cmd CMDs missing_commands &>/dev/null
+
 declare -p > phaseVars2.txt
 #******************************************************************************
 #--- 如何查这些脚本/程序/指令的绝对路径、链接指向路径及其时间 -----------------
 #    #!/bin/bash
 #
-#    declare -a cmds=(
+#    declare -a CMDs=(
 #                      "awk"
 #                      "base64"
 #                      "basename"
@@ -115,7 +117,7 @@ declare -p > phaseVars2.txt
 #                      "yq"
 #                    )
 #    echo "command,path,datetime,which,realdatetime"
-#    for cmd in "${cmds[@]}"; do
+#    for cmd in "${CMDs[@]}"; do
 #        unset path mtime realpath rtime
 #        path=$( which "${cmd}" )
 #        if ! [ -z "${path}" ]; then
@@ -181,24 +183,26 @@ declare -p > phaseVars2.txt
 #    wget,      /usr/bin/wget,      2021-06-30 22:02:26, /usr/libexec/wget-ssl,         2021-06-3022:02:26
 
 #------------------------------------------------------------------------------
-declare -r fptmp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.1.XXXXXXXXXXXX")
-opkg list-installed > "${fptmp}" 2>/dev/null
+declare -r OPKG_LIST_INSTed=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.1.XXXXXXXXXXXX")
+opkg list-installed > "${OPKG_LIST_INSTed}" 2>/dev/null
 # if    true; then    echo ok; else echo error; fi
 # if !  true; then echo error; else echo    ok; fi
 # if   false; then echo error; else echo    ok; fi
 # if ! false; then    echo ok; else echo error; fi
 if ! ( true \
-       && cat "${fptmp}" | grep "coreutils-sort"   &>/dev/null \
-       && cat "${fptmp}" | grep "coreutils-base64" &>/dev/null \
-       && cat "${fptmp}" | grep "coreutils-stat"   &>/dev/null \
-       && cat "${fptmp}" | grep "netcat"           &>/dev/null \
-       && cat "${fptmp}" | grep "python3"          &>/dev/null \
-       && cat "${fptmp}" | grep "wget-ssl"         &>/dev/null \
+       && cat "${OPKG_LIST_INSTed}" | grep "coreutils-sort"   &>/dev/null \
+       && cat "${OPKG_LIST_INSTed}" | grep "coreutils-base64" &>/dev/null \
+       && cat "${OPKG_LIST_INSTed}" | grep "coreutils-stat"   &>/dev/null \
+       && cat "${OPKG_LIST_INSTed}" | grep "netcat"           &>/dev/null \
+       && cat "${OPKG_LIST_INSTed}" | grep "python3"          &>/dev/null \
+       && cat "${OPKG_LIST_INSTed}" | grep "wget-ssl"         &>/dev/null \
     ); then
     echo The system is missing required components.
     exit 0
 fi
-rm -f "${fptmp}" &>/dev/null
+rm -f "${OPKG_LIST_INSTed}" &>/dev/null
+
+unset OPKG_LIST_INSTed &>/dev/null
 
 declare -p > phaseVars3.txt
 ###############################################################################
@@ -220,6 +224,8 @@ if ! { [[ "${MyBASHV}" == "${TARGETV}" ]] || [[ "$(printf '%s\n%s\n' "${TARGETV}
     exit 0
 fi
 
+unset MyBASHV TARGETV &>/dev/null
+
 declare -p > phaseVars4.txt
 ###############################################################################
 ## 程序流程图 #################################################################
@@ -236,19 +242,20 @@ declare -p > phaseVars4.txt
 '
 
 ###############################################################################
-## baseName ###################################################################
+## BASE_NAME ##################################################################
 ###############################################################################
 # https://stackoverflow.com/questions/2664740/extract-file-basename-without-path-and-extension-in-bash
-baseFNameExt=$(basename "$0"); declare -r baseFNameExt
-declare -r baseName="${baseFNameExt%.*}"
+BASE_FNAME_EXT=$(basename "$0"); declare -r BASE_FNAME_EXT
+declare -r BASE_NAME="${BASE_FNAME_EXT%.*}"
+unset BASE_FNAME_EXT &>/dev/null
 
 ###############################################################################
 ## 程序运行单例 ###############################################################
 ###############################################################################
 # https://stackoverflow.com/questions/6870221/is-there-any-mutex-semaphore-mechanism-in-shell-scripts
 # https://breezetemple.github.io/2018/07/19/shell-flock/
-declare -r F_LOCK=/var/tmp/${baseName}.lock
-declare -r F_PID=/var/tmp/${baseName}.pid
+declare -r F_LOCK=/var/tmp/${BASE_NAME}.lock
+declare -r F_PID=/var/tmp/${BASE_NAME}.pid
 exec 3> "${F_LOCK}"
 
 ###############################################################################
@@ -363,7 +370,7 @@ ASSERT "[ \"$(pwd -P)\" = \"\$(cd \"${DIR0}\" 2>/dev/null && pwd -P)\" ]" "This 
 
 python -c "import PyYAML" &>/dev/null || ( pip install PyYAML &>/dev/null || ( tee_echo "Python installation of PyYAML failed"; singleton_clean_up 1 ) )
 
-declare -r -a existing_dirs=("${DIR0}/loop6.bak"
+declare -r -a EXISTING_DIRs=("${DIR0}/loop6.bak"
                              "${DATA_DIR}"
                              "${DATA_DIR}/original"
                              "${DATA_DIR}/slice"
@@ -371,29 +378,29 @@ declare -r -a existing_dirs=("${DIR0}/loop6.bak"
                              "${DATA_DIR}/filterout_snioff"
                              "${DIR0}/myamlbak")
 declare dir
-for dir in "${existing_dirs[@]}"; do mkdir -p "${dir}" &>/dev/null; done
-for dir in "${existing_dirs[@]}"; do
+for dir in "${EXISTING_DIRs[@]}"; do mkdir -p "${dir}" &>/dev/null; done
+for dir in "${EXISTING_DIRs[@]}"; do
     if [ ! -d "${dir}" ]; then
         tee_echo "\tFolder \"${dir}\" not found!"
         singleton_clean_up 1
     fi
 done
 
-declare -r -a existing_files=("${DIR0}/${baseName}.urls"
-                              "${DIR0}/${baseName}.etc_config_openclash.const"
-                              "${DIR0}/${baseName}.sliceyaml.py"
-                              "${DIR0}/${baseName}.SortCsvByFiled.py")
+declare -r -a EXISTING_FILEs=("${DIR0}/${BASE_NAME}.urls"
+                              "${DIR0}/${BASE_NAME}.etc_config_openclash.const"
+                              "${DIR0}/${BASE_NAME}.sliceyaml.py"
+                              "${DIR0}/${BASE_NAME}.SortCsvByFiled.py")
 declare aExsFile
-for aExsFile in "${existing_files[@]}"; do
+for aExsFile in "${EXISTING_FILEs[@]}"; do
     if [ ! -f "${aExsFile}" ]; then
         tee_echo "\tFile \"${aExsFile}\" not found!"
         singleton_clean_up 1
     fi
 done
 
-constEtcConfigOpenclash=$(sha256sum "${DIR0}/${baseName}.etc_config_openclash.const" 2>/dev/null | awk '{print $1}'); declare -r constEtcConfigOpenclash
-if [ "$constEtcConfigOpenclash" != "ea9a93132a9fc2ba28d5c21dcd2e0668088c78fbdded072348ad5c9628f58609" ]; then
-    tee_echo "\tThe SHA256 of file \"${DIR0}/${baseName}.etc_config_openclash.const\" is incorrect, please check"
+CONST_ETC_CONFIG_OPENCLASH=$(sha256sum "${DIR0}/${BASE_NAME}.etc_config_openclash.const" 2>/dev/null | awk '{print $1}'); declare -r CONST_ETC_CONFIG_OPENCLASH
+if [ "$CONST_ETC_CONFIG_OPENCLASH" != "ea9a93132a9fc2ba28d5c21dcd2e0668088c78fbdded072348ad5c9628f58609" ]; then
+    tee_echo "\tThe SHA256 of file \"${DIR0}/${BASE_NAME}.etc_config_openclash.const\" is incorrect, please check"
     singleton_clean_up 1
 fi
 
@@ -421,14 +428,16 @@ if (( bashReturn != 0 )); then
     singleton_clean_up 1
 fi
 
+unset STATUS_CODE dir EXISTING_DIRs EXISTING_FILEs aExsFile CONST_ETC_CONFIG_OPENCLASH bashReturn &>/dev/null
+
 declare -p > phaseVars6.txt
 tee_echo "Start running the feedback subsystem"
 ###############################################################################
 ## 开始运行节点链接检测反馈子系统 #############################################
 ###############################################################################
-fnFeedbackSubsystem "${ACCEPTABLE_DAYs}" "${DIR0}/${baseName}.urls.constrict"
-python "${DIR0}/${baseName}.SortCsvByFiled.py" "-i${DIR0}/${baseName}.urls.constrict" "-o${DIR0}/${baseName}.urls.constrict" -x1
-ASSERT "[ -f \"${DIR0}/${baseName}.urls.constrict\" ]" "The generated file \"${DIR0}/${baseName}.urls.constrict\" does not exist."
+fnFeedbackSubsystem "${ACCEPTABLE_DAYs}" "${DIR0}/${BASE_NAME}.urls.constrict"
+python "${DIR0}/${BASE_NAME}.SortCsvByFiled.py" "-i${DIR0}/${BASE_NAME}.urls.constrict" "-o${DIR0}/${BASE_NAME}.urls.constrict" -x1
+ASSERT "[ -f \"${DIR0}/${BASE_NAME}.urls.constrict\" ]" "The generated file \"${DIR0}/${BASE_NAME}.urls.constrict\" does not exist."
 
 tee_echo "Check for duplicate 'configuration names'"
 ###############################################################################
@@ -436,7 +445,7 @@ tee_echo "Check for duplicate 'configuration names'"
 ###############################################################################
 declare -a clashConfigNames=()
 declare -a arrSubscri=()
-readarray -t arrSubscri < <(cat "${DIR0}/${baseName}.urls.constrict" | sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d')
+readarray -t arrSubscri < <(cat "${DIR0}/${BASE_NAME}.urls.constrict" | sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d')
 declare -i subsSize=${#arrSubscri[@]}
 if (( subsSize <= 0 )); then
     tee_echo "\tSubscription configuration item count is 0"
@@ -466,22 +475,25 @@ for (( j=0; j<subsSize; j++ )); do
     clashConfigNames[j]=$(echo "${configFName}" | xargs)
 done
 
+unset arrSplit configFName configFNameDotExtension split0 split1 split2 subscri &>/dev/null
+
 declare -A uniqClashConfigNames=()
 declare ip
 for ip in "${clashConfigNames[@]}"; do uniqClashConfigNames[$ip]=0; done
 if (( ${#uniqClashConfigNames[@]} < ${#clashConfigNames[@]} )); then
     tee_echo "\tItems with counts (duplicates have count > 1):"
-    printf "%s\n" "${clashConfigNames[@]}" | sort | uniq -c | sed '/^      1 /d' | sed 's/^/\t /' | tee -a "${DIR0}/${baseName}.log"
+    printf "%s\n" "${clashConfigNames[@]}" | sort | uniq -c | sed '/^      1 /d' | sed 's/^/\t /' | tee -a "${DIR0}/${BASE_NAME}.log"
     singleton_clean_up 1
 fi
-unset clashConfigNames
+
+unset clashConfigNames arrSubscri ip subsSize uniqClashConfigNames &>/dev/null
 
 declare -p > phaseVars7.txt
 tee_echo "Check for available domain name servers"
 ###############################################################################
 ## 检查有否可用并且是最快的域名服务器 #########################################
 ###############################################################################
-declare directDns=''
+declare DIRECT_DNS=''
 if ! [ -f "${DIR0}/collectdns3gsearch.result.txt" ]; then
     declare -r -a dnsServers=("211.136.192.6"
                               "211.139.136.68"
@@ -497,14 +509,16 @@ if ! [ -f "${DIR0}/collectdns3gsearch.result.txt" ]; then
                               "211.138.180.2"
                               "211.138.180.3"
                               "211.136.20.203")
-    directDns=$( seleFastestDns "qq.com" "${dnsServers[@]}" )
+    DIRECT_DNS=$( seleFastestDns "qq.com" "${dnsServers[@]}" )
 else
-    directDns=$( ExternalDns "${DIR0}/collectdns3gsearch.result.txt" 100 )
+    DIRECT_DNS=$( ExternalDns "${DIR0}/collectdns3gsearch.result.txt" 100 )
 fi
 
-if [ -z "${directDns}" ]; then
+if [ -z "${DIRECT_DNS}" ]; then
     tee_echo "\tNo available DNS."; singleton_clean_up 1;
 fi
+
+declare -r DIRECT_DNS
 
 tee_echo "If the intranet is down, cancel the subscription."
 ###############################################################################
@@ -536,24 +550,24 @@ tee_echo "Download the subscribed raw data to local ${DATA_DIR}/original after a
 ## 最多尝试5次，把所订阅的原始的数据下载到本地${DATA_DIR}/original ############
 ###############################################################################
 # https://stackoverflow.com/questions/62021429/why-does-command-line-rm-not-accept-quotation-marks-for-directories-with-spaces
-if [ -f "${DIR0}/${baseName}.loop"6 ]; then
-    mv -f "${DIR0}/${baseName}.loop"6 "${DIR0}/loop6.bak/${baseName}.loop6.$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S)" &>/dev/null
-    tar_old_files "${DIR0}/loop6.bak/${baseName}.backup.loop6" "${DIR0}/loop6.bak/${baseName}.loop6" 2 1000
+if [ -f "${DIR0}/${BASE_NAME}.loop"6 ]; then
+    mv -f "${DIR0}/${BASE_NAME}.loop"6 "${DIR0}/loop6.bak/${BASE_NAME}.loop6.$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S)" &>/dev/null
+    tar_old_files "${DIR0}/loop6.bak/${BASE_NAME}.backup.loop6" "${DIR0}/loop6.bak/${BASE_NAME}.loop6" 2 1000
 fi
 
-rm -f "${DIR0}/${baseName}.loop"? &>/dev/null
-cp -f "${DIR0}/${baseName}.urls.constrict" "${DIR0}/${baseName}.loop1" &>/dev/null
-rm -f "${DIR0}/${baseName}.127.urls" &>/dev/null
+rm -f "${DIR0}/${BASE_NAME}.loop"? &>/dev/null
+cp -f "${DIR0}/${BASE_NAME}.urls.constrict" "${DIR0}/${BASE_NAME}.loop1" &>/dev/null
+rm -f "${DIR0}/${BASE_NAME}.127.urls" &>/dev/null
 
 declare -p > phaseVars8.txt
 for (( i=1; i<=5; i++ )); do
     tee_echo "Loop${i}"
-    if ! [ -f "${DIR0}/${baseName}.loop$i" ]; then break; fi
+    if ! [ -f "${DIR0}/${BASE_NAME}.loop$i" ]; then break; fi
 
     # https://unix.stackexchange.com/questions/485221/read-lines-into-array-one-element-per-line-using-bash
     # https://www.google.com/search?q=bash+read+line+except+comment&pws=0&gl=us&gws_rd=cr
     declare -a arrSubscri=()
-    readarray -t arrSubscri < <(cat "${DIR0}/${baseName}.loop$i" | sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' )
+    readarray -t arrSubscri < <(cat "${DIR0}/${BASE_NAME}.loop$i" | sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' )
     declare -i subsSize=${#arrSubscri[@]}
     if (( subsSize <= 0 )); then break; fi
 
@@ -570,20 +584,20 @@ for (( i=1; i<=5; i++ )); do
         tee_echo2 "$(GetTitle "${fname}" 60)"
 
         if ! wget --no-check-certificate --spider "${url}" 2>/dev/null; then
-            echo "${url},${fname}" >> "${DIR0}/${baseName}.loop$j"
+            echo "${url},${fname}" >> "${DIR0}/${BASE_NAME}.loop$j"
             continue
         fi
 
         wget --no-check-certificate --dns-timeout=10 --connect-timeout=10 --read-timeout=30 --tries=2 "${url}" -O"${DATA_DIR}/original/${fname}.tmp"
         if ! [[ $? -eq 0 && -f "${DATA_DIR}/original/${fname}.tmp" ]]; then
-            echo "${url},${fname}" >> "${DIR0}/${baseName}.loop$j"
+            echo "${url},${fname}" >> "${DIR0}/${BASE_NAME}.loop$j"
             continue
         fi
 
         declare -i thisFileSize; thisFileSize=$(get_file_size "${DATA_DIR}/original/${fname}.tmp")
         if ! (( 0 < thisFileSize )); then
             tee_echo "\tThe size of URL \"${url}\" is zero"
-            echo "$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S) ${url},${fname}" >> "${DIR0}/${baseName}.0size"
+            echo "$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S) ${url},${fname}" >> "${DIR0}/${BASE_NAME}.0size"
             continue
         fi
 
@@ -596,7 +610,7 @@ for (( i=1; i<=5; i++ )); do
             [[ $((nowDatetime - oldFiletime)) -gt $((ACCEPTABLE_DAYs*24*60*60)) ]] && bTooOldFile=true || bTooOldFile=false
             if $bTooOldFile; then
                 tee_echo "\tFile \"${url}\" is too old and has NOT been updated for more than ${ACCEPTABLE_DAYs} days"
-                echo "$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S) ${url},${fname}" >> "${DIR0}/${baseName}.oldsubs"
+                echo "$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S) ${url},${fname}" >> "${DIR0}/${BASE_NAME}.oldsubs"
                 continue
             fi
         else
@@ -604,7 +618,7 @@ for (( i=1; i<=5; i++ )); do
         fi
 
         if [[ -z "${tobe_sliced}" ]]; then
-            echo "${WEB_ORIG_DAT}/${fname},${fname}" >> "${DIR0}/${baseName}.127.urls"
+            echo "${WEB_ORIG_DAT}/${fname},${fname}" >> "${DIR0}/${BASE_NAME}.127.urls"
         else
             declare targetDisasFPath="${DATA_DIR}/original/${fname}"
 
@@ -626,12 +640,12 @@ for (( i=1; i<=5; i++ )); do
             if yq --exit-status 'tag == "!!map" or tag== "!!seq"' "${targetDisasFPath}" &>/dev/null; then
                 # Slicing the node data of yaml
                 declare -a arrSliceYaml=()
-                readarray -t arrSliceYaml < <( python "${DIR0}/${baseName}.sliceyaml.py" "-i${targetDisasFPath}" "-o${DATA_DIR}/slice" "-f${fname}" -z${SLICE_SIZE} )
+                readarray -t arrSliceYaml < <( python "${DIR0}/${BASE_NAME}.sliceyaml.py" "-i${targetDisasFPath}" "-o${DATA_DIR}/slice" "-f${fname}" -z${SLICE_SIZE} )
                 if (( ${#arrSliceYaml[@]} )) && [ -f "${DATA_DIR}/slice/${arrSliceYaml[0]}" ]; then
                     declare aSlice
                     for aSlice in "${arrSliceYaml[@]}"; do
                         ASSERT "[ -f \"${DATA_DIR}/slice/${aSlice}\" ]" "File \"${DATA_DIR}/slice/${aSlice}\" that should exist does not exist"
-                        echo "${WEB_SLIC_DAT}/${aSlice},${aSlice}" >> "${DIR0}/${baseName}.127.urls"
+                        echo "${WEB_SLIC_DAT}/${aSlice},${aSlice}" >> "${DIR0}/${BASE_NAME}.127.urls"
                     done
                 fi
             else
@@ -646,7 +660,7 @@ for (( i=1; i<=5; i++ )); do
                     if ! [[ ${v2rayLine} == \#* || ${v2rayLine} == "ss://"* ]]; then
                         if (( lineNo % SLICE_SIZE == 1 )); then
                             declare newSubFName; newSubFName=${fname}.$(printf %05d ${fileNo}).txt
-                            echo "${WEB_SLIC_DAT}/${newSubFName},${newSubFName}" >> "${DIR0}/${baseName}.127.urls"
+                            echo "${WEB_SLIC_DAT}/${newSubFName},${newSubFName}" >> "${DIR0}/${BASE_NAME}.127.urls"
                             rm -f "${DATA_DIR}/slice/${newSubFName}" &>/dev/null
                             echo "$v2rayLine" > "${DATA_DIR}/slice/${newSubFName}"
                             ((fileNo++))
@@ -663,27 +677,29 @@ for (( i=1; i<=5; i++ )); do
     rm -f "${DATA_DIR}/original/"*".tmp" &>/dev/null
 done
 
+unset subscri subsSize arrSubscri arrSplit aSlice arrSliceYaml attachmenttype bTooOldFile fileNo fname lineNo newHash newSubFName nowDatetime oldFiletime oldHash targetDisasFPath thisFileSize tobe_sliced url v2rayLine v2rayLines &>/dev/null
+
 declare -p > phaseVars9.txt
 tee_echo "Convert data files that 'cannot be subscribed to via Openclash' to ${DATA_DIR}/pass2subconverter using base64 encoding."
 ###############################################################################
 ## 把哪些『不能“通过Openclash进行订阅”』的数据文件进行base64的编码转换到${DATA_DIR}/pass2subconverter
 ###############################################################################
-rm -f "${DIR0}/${baseName}.127.pass2subconverter.urls" &>/dev/null
+rm -f "${DIR0}/${BASE_NAME}.127.pass2subconverter.urls" &>/dev/null
 declare -a arrSubscri=()
-readarray -t arrSubscri < <(cat "${DIR0}/${baseName}.127.urls")
+readarray -t arrSubscri < <(cat "${DIR0}/${BASE_NAME}.127.urls")
 
 if [ ${#arrSubscri[@]} -le 0 ]; then
     tee_echo "\tNo valid download, program exits.!"
     singleton_clean_up 1
 fi
 
-declare subscri fname
+declare subscri
 for subscri in "${arrSubscri[@]}"; do
     declare -a arrSplit=(${subscri//,/ })
-    fname=${arrSplit[1]}
-    url127=${arrSplit[0]}
-    folderName=$( tweezers_original_folder_name "${url127}" )
-    operation="ln"
+    declare fname=${arrSplit[1]}
+    declare url127=${arrSplit[0]}
+    declare folderName=$( tweezers_original_folder_name "${url127}" )
+    declare operation="ln"
     ASSERT "[ -f \"${DATA_DIR}/${folderName}/${fname}\" ]" "File \"${DATA_DIR}/${folderName}/${fname}\" that should exist does not exist"
     rm -f "${DATA_DIR}/${folderName}/${fname}.base64decode.result" &>/dev/null
     if base64 --decode --ignore-garbage "${DATA_DIR}/${folderName}/${fname}" > "${DATA_DIR}/${folderName}/${fname}.base64decode.result" 2>/dev/null; then
@@ -711,8 +727,10 @@ for subscri in "${arrSubscri[@]}"; do
         fi
     fi
     ASSERT "[[ $? -eq 0 ]]" "Operation \"${operation}\" on file \"${DATA_DIR}/${folderName}/${fname}\" failed"
-    echo "${WEB_PASS2SUBCONVERTER}/${fname},${fname}" >> "${DIR0}/${baseName}.127.pass2subconverter.urls"
+    echo "${WEB_PASS2SUBCONVERTER}/${fname},${fname}" >> "${DIR0}/${BASE_NAME}.127.pass2subconverter.urls"
 done
+
+unset arrSubscri attachmenttype arrSplit subscri fname url127 folderName operation &>/dev/null
 
 declare -p > phaseVarsA.txt
 tee_echo "Check if the configuration file passes Mihomo's validity check."
@@ -728,20 +746,20 @@ tee_echo "Check if the configuration file passes Mihomo's validity check."
 # cp -f "/xyH.tmp/aaa/H087-freev2.txt" "/www/Hxy/openclash/pass2subconverter/H087-freev2.txt"
 # cp -f "/xyH.tmp/aaa/H120-emzclash.txt" "/www/Hxy/openclash/pass2subconverter/H120-emzclash.txt"
 # read -p "Press enter to continue"
-if [ ! -f "${DIR0}/${baseName}.127.pass2subconverter.urls" ]; then
-    tee_echo "\tFile \"${DIR0}/${baseName}.127.pass2subconverter.urls\" not found!"
+if [ ! -f "${DIR0}/${BASE_NAME}.127.pass2subconverter.urls" ]; then
+    tee_echo "\tFile \"${DIR0}/${BASE_NAME}.127.pass2subconverter.urls\" not found!"
     singleton_clean_up 1
 fi
 
 declare -a arrSubscri=()
-readarray -t arrSubscri < <(cat "${DIR0}/${baseName}.127.pass2subconverter.urls")
+readarray -t arrSubscri < <(cat "${DIR0}/${BASE_NAME}.127.pass2subconverter.urls")
 declare -i subsSize=${#arrSubscri[@]}
 if (( subsSize <= 0 )); then
     tee_echo "\tThe number of PASS2SUBCONVERTERS is zero.!"
     singleton_clean_up 1
 fi
 
-rm -f "${DIR0}/${baseName}.snioff.urls" &>/dev/null
+rm -f "${DIR0}/${BASE_NAME}.snioff.urls" &>/dev/null
 for (( j=0; j<subsSize; j++ )); do
     # subscri
     declare subscri=${arrSubscri[$j]}
@@ -775,31 +793,33 @@ for (( j=0; j<subsSize; j++ )); do
     fi
 
     if $beEdited; then
-        echo "${WEB_FILTEROUT_SNIOFF}/${pass2subfname},${configFNameDotExtension}" >> "${DIR0}/${baseName}.snioff.urls"
+        echo "${WEB_FILTEROUT_SNIOFF}/${pass2subfname},${configFNameDotExtension}" >> "${DIR0}/${BASE_NAME}.snioff.urls"
     else
-        echo "${subscri}" >> "${DIR0}/${baseName}.snioff.urls"
+        echo "${subscri}" >> "${DIR0}/${BASE_NAME}.snioff.urls"
     fi
 done
 # # test coding 2/2
 # exit 0
 
+unset attachmenttype arrSubscri url configFNameDotExtension subscri subsSize arrSplit beEdited pass2subfname &>/dev/null
+
 declare -p > phaseVarsB.txt
-tee_echo "Generate '${DIR0}/${baseName}.etc_config_openclash.mutable'."
+tee_echo "Generate '${DIR0}/${BASE_NAME}.etc_config_openclash.mutable'."
 ###############################################################################
-## 生成 "${DIR0}/${baseName}.etc_config_openclash.mutable" ####################
+## 生成 "${DIR0}/${BASE_NAME}.etc_config_openclash.mutable" ###################
 ###############################################################################
-if [ ! -f "${DIR0}/${baseName}.snioff.urls" ]; then
-    tee_echo "\tFile \"${DIR0}/${baseName}.snioff.urls\" not found!"
+if [ ! -f "${DIR0}/${BASE_NAME}.snioff.urls" ]; then
+    tee_echo "\tFile \"${DIR0}/${BASE_NAME}.snioff.urls\" not found!"
     singleton_clean_up 1
 fi
 
-rm -f "${DIR0}/${baseName}.etc_config_openclash.mutable" &>/dev/null
-echo -e "\toption config_path 'PLACEHOLDER_ACTIVE_OPENCLASH_CONFIG_PATH'\n" >> "${DIR0}/${baseName}.etc_config_openclash.mutable"
-echo -e "\toption custom_domain_dns_server '${directDns}'\n" >> "${DIR0}/${baseName}.etc_config_openclash.mutable"
+rm -f "${DIR0}/${BASE_NAME}.etc_config_openclash.mutable" &>/dev/null
+echo -e "\toption config_path 'PLACEHOLDER_ACTIVE_OPENCLASH_CONFIG_PATH'\n" >> "${DIR0}/${BASE_NAME}.etc_config_openclash.mutable"
+echo -e "\toption custom_domain_dns_server '${DIRECT_DNS}'\n" >> "${DIR0}/${BASE_NAME}.etc_config_openclash.mutable"
 
 declare -a clashConfigNames=()
 declare -a arrSubscri=()
-readarray -t arrSubscri < <(cat "${DIR0}/${baseName}.snioff.urls")
+readarray -t arrSubscri < <(cat "${DIR0}/${BASE_NAME}.snioff.urls")
 declare -i subsSize=${#arrSubscri[@]}
 tee_echo "\tsubsSize:${subsSize}"
 
@@ -809,16 +829,16 @@ if (( subsSize <= 0 )); then
 fi
 
 for (( j=0; j<subsSize; j++ )); do
-    subscri=${arrSubscri[$j]}
-    arrSplit=(${subscri//,/ })
-    url=${arrSplit[0]}
-    configFNameDotExtension=${arrSplit[1]}
+    declare subscri=${arrSubscri[$j]}
+    declare arrSplit=(${subscri//,/ })
+    declare url=${arrSplit[0]}
+    declare configFNameDotExtension=${arrSplit[1]}
     if ! [[ "${configFNameDotExtension}" == *.yaml || "${configFNameDotExtension}" == *.yml ]]; then
-        url_uhttpd=$(urlencode "${url}")
+        declare url_uhttpd=$(urlencode "${url}")
         url="${CONVERTER}/sub?target=clashr&url=${url_uhttpd}"
     fi
     # https://stackoverflow.com/questions/965053/extract-filename-and-extension-in-bash
-    configFName="${configFNameDotExtension%.*}"
+    declare configFName="${configFNameDotExtension%.*}"
     # https://www.google.com/search?q=bash+trim+string&pws=0&gl=us&gws_rd=cr
     clashConfigNames[j]=$(echo "${configFName}" | xargs)
     # https://stackoverflow.com/questions/525872/echo-tab-characters-in-bash-script
@@ -830,34 +850,36 @@ for (( j=0; j<subsSize; j++ )); do
         echo -e "\toption name '${clashConfigNames[${j}]}'"
         echo -e "\toption address '${url}'"
         echo -e ""
-    } >> "${DIR0}/${baseName}.etc_config_openclash.mutable"
+    } >> "${DIR0}/${BASE_NAME}.etc_config_openclash.mutable"
 done
+unset arrSubscri subsSize configFName subscri arrSplit url configFNameDotExtension url_uhttpd
 
 ###############################################################################
 declare -i optNameSize=${#clashConfigNames[@]}
 ASSERT "[ $optNameSize -gt 0 ]" "The count of configuration items must be greater than 0."
-final1=${clashConfigNames[0]}
+FINAL1=${clashConfigNames[0]}
 if (( 1 < ${#clashConfigNames[@]} )); then
-    final1=$(combine_subscri "1" "${clashConfigNames[@]}")
+    FINAL1=$(combine_subscri "1" "${clashConfigNames[@]}")
 fi
+declare -r FINAL1
 
 ###############################################################################
-sed -i "s#PLACEHOLDER_ACTIVE_OPENCLASH_CONFIG_PATH#${DIR0}\/config\/${final1}.yaml#g" "${DIR0}/${baseName}.etc_config_openclash.mutable"
+sed -i "s#PLACEHOLDER_ACTIVE_OPENCLASH_CONFIG_PATH#${DIR0}\/config\/${FINAL1}.yaml#g" "${DIR0}/${BASE_NAME}.etc_config_openclash.mutable"
 
 ###############################################################################
-# "${DIR0}/${baseName}.cfg"
-rm -f "${DIR0}/${baseName}.cfg" &>/dev/null
-cat "${DIR0}/${baseName}.etc_config_openclash.const"   >  "${DIR0}/${baseName}.cfg"
-cat "${DIR0}/${baseName}.etc_config_openclash.mutable" >> "${DIR0}/${baseName}.cfg"
+# "${DIR0}/${BASE_NAME}.cfg"
+rm -f "${DIR0}/${BASE_NAME}.cfg" &>/dev/null
+cat "${DIR0}/${BASE_NAME}.etc_config_openclash.const"   >  "${DIR0}/${BASE_NAME}.cfg"
+cat "${DIR0}/${BASE_NAME}.etc_config_openclash.mutable" >> "${DIR0}/${BASE_NAME}.cfg"
 
 ###############################################################################
 # "/etc/config/openclash"
 mv -f "/etc/config/openclash" "/etc/config/openclash.$(date -d @${TIMEBEGIN} +%Y%m%d_%H%M%S)" &>/dev/null
-cp -f "${DIR0}/${baseName}.cfg" "/etc/config/openclash" &>/dev/null
+cp -f "${DIR0}/${BASE_NAME}.cfg" "/etc/config/openclash" &>/dev/null
 
 ###############################################################################
 #SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames {{
-#fnameMostRecentYaml=$(ls "${DIR0}/config" -t | head -n 1); declare -r fnameMostRecentYaml
+#FNAME_MOST_RECENT_YAML=$(ls "${DIR0}/config" -t | head -n 1); declare -r FNAME_MOST_RECENT_YAML
 #
 # https://www.google.com/search?q=openwrt+%E6%9F%A5%E8%AF%A2+%E6%96%87%E4%BB%B6+%E5%88%9B%E5%BB%BA+%E6%97%B6%E9%97%B4
 # https://www.google.com/search?q=openwrt+bash+%E5%AF%B9find%E7%BB%93%E6%9E%9C%E7%9A%84%E6%96%87%E4%BB%B6%E6%8C%89%E5%88%9B%E5%BB%BA%E6%97%B6%E9%97%B4%E8%BF%9B%E8%A1%8C%E6%8E%92%E5%BA%8F
@@ -865,11 +887,13 @@ cp -f "${DIR0}/${baseName}.cfg" "/etc/config/openclash" &>/dev/null
 # https://www.google.com/search?q=openwrt+find+%E6%9C%89%E6%B2%A1%E6%9C%89+%22-printf%22
 # https://superuser.com/questions/1192960/how-do-i-use-find-and-execute-a-command-for-each-file-in-bash-shell
 # "opkg install coreutils-stat"
-fnameMostRecentYaml=$(find "${DIR0}/config" -type f -exec stat -c '%Y %n' {} \; | sort -n -r | cut -d' ' -f2- | head -n 1); fnameMostRecentYaml=$(basename "${fnameMostRecentYaml}"); declare -r fnameMostRecentYaml
+FNAME_MOST_RECENT_YAML=$(find "${DIR0}/config" -type f -exec stat -c '%Y %n' {} \; | sort -n -r | cut -d' ' -f2- | head -n 1); FNAME_MOST_RECENT_YAML=$(basename "${FNAME_MOST_RECENT_YAML}"); declare -r FNAME_MOST_RECENT_YAML
 # }}
-if ! [ -z "${fnameMostRecentYaml}" ]; then
-    cp -f "${DIR0}/config/${fnameMostRecentYaml}" "${DIR0}/myamlbak/${fnameMostRecentYaml}"
+if ! [ -z "${FNAME_MOST_RECENT_YAML}" ]; then
+    cp -f "${DIR0}/config/${FNAME_MOST_RECENT_YAML}" "${DIR0}/myamlbak/${FNAME_MOST_RECENT_YAML}"
 fi
+
+unset clashConfigNames optNameSize DIRECT_DNS &>/dev/null
 
 declare -p > phaseVarsC.txt
 tee_echo "Package redundant config Openclash files. Only 5 external files are left."
@@ -891,7 +915,7 @@ tee_echo "Restart Openclash."
 ###############################################################################
 ## 重启 openclash #############################################################
 ###############################################################################
-rm -f "${DIR0}/${final1}.yaml" &>/dev/null
+rm -f "${DIR0}/${FINAL1}.yaml" &>/dev/null
 # "/etc/init.d/openclash" restart &>/dev/null
 /usr/share/openclash/openclash.sh &>/dev/null
 
@@ -903,7 +927,7 @@ ASSERT "isdigit \"${OC_PORT}\"" "The console port specified in the OpenClash con
 declare -i counter=0
 # https://www.google.com/search?q=bash+%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97+%E7%BB%93%E5%90%88+%E6%98%AF%E4%B8%8D%E6%98%AF%E7%94%A8%E6%8B%AC%E5%8F%B7&pws=0&gl=us&gws_rd=cr
 tee_echo "Waiting for Clash to start"
-until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
+until { [ -s "${DIR0}/${FINAL1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
 tee_echo "Stop waiting for Clash to start"
 if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_PORT}" ); }; then
     uci set openclash.config.enable='1'
@@ -911,19 +935,19 @@ if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_POR
     tee_echo "Perhaps there is an error with Mihomo's subscription merging"
 
     # https://www.baeldung.com/linux/single-quote-within-single-quoted-string
-    if    grep -q  'sni: off,'     "${DIR0}/config/${final1}.yaml" &>/dev/null \
-       || grep -q $'sni: \'off\',' "${DIR0}/config/${final1}.yaml" &>/dev/null \
-       || grep -q  'sni: "off",'   "${DIR0}/config/${final1}.yaml" &>/dev/null \
-       || grep -q  'sni: off$'     "${DIR0}/config/${final1}.yaml" &>/dev/null \
-       || grep -q $'sni: \'off\'$' "${DIR0}/config/${final1}.yaml" &>/dev/null \
-       || grep -q  'sni: "off"$'   "${DIR0}/config/${final1}.yaml" &>/dev/null \
+    if    grep -q  'sni: off,'     "${DIR0}/config/${FINAL1}.yaml" &>/dev/null \
+       || grep -q $'sni: \'off\',' "${DIR0}/config/${FINAL1}.yaml" &>/dev/null \
+       || grep -q  'sni: "off",'   "${DIR0}/config/${FINAL1}.yaml" &>/dev/null \
+       || grep -q  'sni: off$'     "${DIR0}/config/${FINAL1}.yaml" &>/dev/null \
+       || grep -q $'sni: \'off\'$' "${DIR0}/config/${FINAL1}.yaml" &>/dev/null \
+       || grep -q  'sni: "off"$'   "${DIR0}/config/${FINAL1}.yaml" &>/dev/null \
     ; then
-        sed -i -e  's/sni: off,/sni: fuck\.off,/g'         "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e $'s/sni: \'off\',/sni: \'fuck\.off\',/g' "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e  's/sni: "off",/sni: "fuck\.off",/g'     "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e  's/sni: off$/sni: fuck\.off/g'          "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e $'s/sni: \'off\'$/sni: \'fuck\.off\'/g'  "${DIR0}/config/${final1}.yaml" &>/dev/null
-        sed -i -e  's/sni: "off"$/sni: "fuck\.off"/g'      "${DIR0}/config/${final1}.yaml" &>/dev/null
+        sed -i -e  's/sni: off,/sni: fuck\.off,/g'         "${DIR0}/config/${FINAL1}.yaml" &>/dev/null
+        sed -i -e $'s/sni: \'off\',/sni: \'fuck\.off\',/g' "${DIR0}/config/${FINAL1}.yaml" &>/dev/null
+        sed -i -e  's/sni: "off",/sni: "fuck\.off",/g'     "${DIR0}/config/${FINAL1}.yaml" &>/dev/null
+        sed -i -e  's/sni: off$/sni: fuck\.off/g'          "${DIR0}/config/${FINAL1}.yaml" &>/dev/null
+        sed -i -e $'s/sni: \'off\'$/sni: \'fuck\.off\'/g'  "${DIR0}/config/${FINAL1}.yaml" &>/dev/null
+        sed -i -e  's/sni: "off"$/sni: "fuck\.off"/g'      "${DIR0}/config/${FINAL1}.yaml" &>/dev/null
 
         tee_echo "Modify '/etc/config/openclash' to trigger a full restart of Mihomo."
         sed -i '1i' /etc/config/openclash &>/dev/null
@@ -931,30 +955,34 @@ if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_POR
         tee_echo "Restarted it after fixing the configuration editing error."
     fi
 fi
+unset counter &>/dev/null
 
 declare -p > phaseVarsE.txt
-counter=0
+declare -i counter=0
 tee_echo "Waiting for Clash to start"
-until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
+until { [ -s "${DIR0}/${FINAL1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
 tee_echo "Stop waiting for Clash to start"
 if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_PORT}" ); }; then
     uci set openclash.config.enable='1'
     uci commit openclash
     tee_echo "After correcting the SNI, the startup still failed. Reverting to the old configuration now."
-    mv -f "${DIR0}/myamlbak/${fnameMostRecentYaml}" "${DIR0}/config/${final1}.yaml" &>/dev/null
+    mv -f "${DIR0}/myamlbak/${FNAME_MOST_RECENT_YAML}" "${DIR0}/config/${FINAL1}.yaml" &>/dev/null
     sed -i '1i' /etc/config/openclash &>/dev/null
     /etc/init.d/openclash start &>/dev/null && sleep 5
 fi
+unset counter &>/dev/null
 
-counter=0
+declare -i counter=0
 tee_echo "Waiting for Clash to start"
-until { [ -s "${DIR0}/${final1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
+until { [ -s "${DIR0}/${FINAL1}.yaml" ] && pgrep -x "${DIR0}/clash" &>/dev/null && nc -z "127.0.0.1" "${OC_PORT}"; } || [ $counter -gt 180 ]; do sleep 1; ((counter++)); done
 tee_echo "Stop waiting for Clash to start"
 if ! { ( pgrep -x "${DIR0}/clash" &>/dev/null ) && ( nc -z "127.0.0.1" "${OC_PORT}" ); }; then
     uci set openclash.config.enable='1'
     uci commit openclash
     tee_echo "Restored the old configuration, but it still failed to start."
 fi
+
+unset counter &>/dev/null
 
 declare -p > phaseVarsF.txt
 tee_echo "Main program finishes running."
@@ -1065,7 +1093,7 @@ function combine_subscri() {
         local resultOptName="${depth}$((i+1))"
         arrGroup[i]="${resultOptName}"
 
-        local fpathMuta="${DIR0}/${baseName}.etc_config_openclash.mutable"
+        local fpathMuta="${DIR0}/${BASE_NAME}.etc_config_openclash.mutable"
         {
             echo -e "config config_subscribe"
             echo -e "\toption sub_ua 'clash.meta'"
@@ -1141,12 +1169,12 @@ function ASSERT() {
 ######################### function: tee_echo ##################################
 ###############################################################################
 function tee_echo() {
-    echo -e "$(date "+%Y-%m-%d %H:%M:%S $1")" | tee -a "${DIR0}/${baseName}.log"
+    echo -e "$(date "+%Y-%m-%d %H:%M:%S $1")" | tee -a "${DIR0}/${BASE_NAME}.log"
 }
 
 function tee_echo2() {
     echo -e "\n\n\n"
-    echo -e "$(date "+%Y-%m-%d %H:%M:%S $1")" | tee -a "${DIR0}/${baseName}.log"
+    echo -e "$(date "+%Y-%m-%d %H:%M:%S $1")" | tee -a "${DIR0}/${BASE_NAME}.log"
 }
 
 ###############################################################################
@@ -1920,7 +1948,7 @@ function fnTableExtractPresent4NCDays() {
 ########################## function: fnFile2Table #############################
 ###############################################################################
 # 把诸如如下格式的文件:
-#     ${baseName}.loop6.20260827_130247:
+#     ${BASE_NAME}.loop6.20260827_130247:
 #         https://raw.githubusercontent.com/ssrsub/ssr/master/ss-sub,H009-github.ssrsub.txt
 #         https://cdn.jsdelivr.net/gh/Alvin9999/pac2@latest/clash/config.yaml,H011-ChromeGo02.yaml
 # 转换为形如格式:
@@ -1928,7 +1956,7 @@ function fnTableExtractPresent4NCDays() {
 #     20260830_043433 https://gitlab.com/free9999/ipupdate/-/raw/master/quick/3/config.yaml,H177-github.free9999-ChromeGo33.yaml
 #     20260830_043435 https://www.githubip.xyz/Alvin9999/pac2/master/quick/4/config.yaml,H178-github.Alvin9999-ChromeGo34.yaml
 function fnFile2Table() {
-    local -r sTarFPath=$1 # such as: "${DIR0}/loop6.bak/${baseName}"
+    local -r sTarFPath=$1 # such as: "${DIR0}/loop6.bak/${BASE_NAME}"
     local -r sTableResultFPath=$2
     [ -f "${sTableResultFPath}" ] || touch "${sTableResultFPath}"
     ASSERT "[ -f \"${sTableResultFPath}\" ]" "There cannot be a file at that location \"${sTableResultFPath}\"."
@@ -2058,9 +2086,9 @@ function fnIsCompliantFolders() {
     local -r fpathFolder=$1 # such as: "${DIR0}/loop6.bak"
     local -a arrLoop6Files=()
 	# https://www.google.com/search?q=bash+%E6%8A%8A%E6%9F%90%E4%B8%AA%E7%9B%AE%E5%BD%95%E4%B8%8B+%E5%8C%B9%E9%85%8D%E7%9A%84+%E6%96%87%E4%BB%B6%E5%85%A8%E8%B7%AF%E5%BE%84%E5%90%8D+%E5%A1%9E%E5%88%B0+%E6%95%B0%E7%BB%84%E9%87%8C&pws=0&gl=us&gws_rd=cr
-    mapfile -d '' -t arrLoop6Files < <(find "$fpathFolder" -maxdepth 1 -type f -name "${baseName}.loop6.????????_??????" -print0)
-    if [ -f "${fpathFolder}/${baseName}.backup.loop6.tar.gz" ]; then
-        arrLoop6Files+=("${fpathFolder}/${baseName}.backup.loop6.tar.gz")
+    mapfile -d '' -t arrLoop6Files < <(find "$fpathFolder" -maxdepth 1 -type f -name "${BASE_NAME}.loop6.????????_??????" -print0)
+    if [ -f "${fpathFolder}/${BASE_NAME}.backup.loop6.tar.gz" ]; then
+        arrLoop6Files+=("${fpathFolder}/${BASE_NAME}.backup.loop6.tar.gz")
     fi
     if [[ ${#arrLoop6Files[@]} -gt 0 ]]; then
         return 0
@@ -2079,7 +2107,7 @@ function fnFeedbackSubsystem() {
     #//////////////////////////////////////////////////////////////////////
     # 1. arrSubscri
     local -a arrSubscri
-    readarray -t arrSubscri < <(cat "${DIR0}/${baseName}.urls" | sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d')
+    readarray -t arrSubscri < <(cat "${DIR0}/${BASE_NAME}.urls" | sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d')
     ASSERT "(( 0 < ${#arrSubscri[@]} ))" "Subscription configuration item count is 0"
     # https://stackoverflow.com/questions/30294514/replace-blank-spaces-in-an-array-in-bash
     arrSubscri=( "${arrSubscri[@]// /}" ) # perform expansion on all array members at once
@@ -2088,11 +2116,11 @@ function fnFeedbackSubsystem() {
     #//////////////////////////////////////////////////////////////////////
     # 2. LinkDiscardOld ==> arrSubscri, Link8thDays
     local -a Link8thDays
-    if [ -f "${DIR0}/${baseName}.urls.db.LinkDiscard" ]; then
+    if [ -f "${DIR0}/${BASE_NAME}.urls.db.LinkDiscard" ]; then
         # 2.1 LinkDiscardOld
         local -a LinkDiscardOld
         fnTableExtractPresent4Last7Days \
-            "${DIR0}/${baseName}.urls.db.LinkDiscard" \
+            "${DIR0}/${BASE_NAME}.urls.db.LinkDiscard" \
             LinkDiscardOld \
             "${NN}"
 
@@ -2106,7 +2134,7 @@ function fnFeedbackSubsystem() {
         # 2.3 Link8thDays
         fnTableExtractPresent4NCDays \
             Link8thDays \
-            "${DIR0}/${baseName}.urls.db.LinkDiscard" \
+            "${DIR0}/${BASE_NAME}.urls.db.LinkDiscard" \
             $(( NN + 1 )) \
             1
         local -a arr8thTmp
@@ -2123,7 +2151,7 @@ function fnFeedbackSubsystem() {
     if fnIsCompliantFolders "${DIR0}/loop6.bak"; then
         local fpathTmp; fpathTmp=$(mktemp "${TMPDIR:-/tmp/}$(basename "$0").${FUNCNAME[0]}.XXXXXXXXXXXX")
         fnFile2Table \
-            "${DIR0}/loop6.bak/${baseName}" \
+            "${DIR0}/loop6.bak/${BASE_NAME}" \
             "${fpathTmp}"
         fnTableExtractPresent4Last7consecutiveDays \
             "${fpathTmp}" \
@@ -2131,25 +2159,25 @@ function fnFeedbackSubsystem() {
             "${NN}"
         rm -f "${fpathTmp}" &>/dev/null
     fi
-    fnAddDatetimeMarkAndAppend2Eof Link404Over7 "${DIR0}/${baseName}.urls.db.Link404Over7"
+    fnAddDatetimeMarkAndAppend2Eof Link404Over7 "${DIR0}/${BASE_NAME}.urls.db.Link404Over7"
 
     # 3.2 oldsubs/LinkInactiveOver7
-    if [ -f "${DIR0}/${baseName}.oldsubs" ]; then
+    if [ -f "${DIR0}/${BASE_NAME}.oldsubs" ]; then
         fnTableExtractPresent4Last7consecutiveDays \
-            "${DIR0}/${baseName}.oldsubs" \
+            "${DIR0}/${BASE_NAME}.oldsubs" \
             LinkInactiveOver7 \
             "${NN}"
     fi
-    fnAddDatetimeMarkAndAppend2Eof LinkInactiveOver7 "${DIR0}/${baseName}.urls.db.LinkInactiveOver7"
+    fnAddDatetimeMarkAndAppend2Eof LinkInactiveOver7 "${DIR0}/${BASE_NAME}.urls.db.LinkInactiveOver7"
 
     # 3.3 0size/Link0sizeOver7
-    if [ -f "${DIR0}/${baseName}.0size" ]; then
+    if [ -f "${DIR0}/${BASE_NAME}.0size" ]; then
         fnTableExtractPresent4Last7consecutiveDays \
-            "${DIR0}/${baseName}.0size" \
+            "${DIR0}/${BASE_NAME}.0size" \
             Link0sizeOver7 \
             "${NN}"
     fi
-    fnAddDatetimeMarkAndAppend2Eof Link0sizeOver7 "${DIR0}/${baseName}.urls.db.Link0sizeOver7"
+    fnAddDatetimeMarkAndAppend2Eof Link0sizeOver7 "${DIR0}/${BASE_NAME}.urls.db.Link0sizeOver7"
 
     # 3.4 LinkDiscard <== (Link404Over7, LinkInactiveOver7, Link0sizeOver7)
     local -a LinkDiscard
@@ -2158,8 +2186,8 @@ function fnFeedbackSubsystem() {
         LinkInactiveOver7 \
         Link0sizeOver7 \
         LinkDiscard
-    fnAddDatetimeMarkAndAppend2Eof LinkDiscard "${DIR0}/${baseName}.urls.db.LinkDiscard"
-    fnAddDatetimeMarkAndAppend2Eof Link8thDays "${DIR0}/${baseName}.urls.db.LinkDiscard"
+    fnAddDatetimeMarkAndAppend2Eof LinkDiscard "${DIR0}/${BASE_NAME}.urls.db.LinkDiscard"
+    fnAddDatetimeMarkAndAppend2Eof Link8thDays "${DIR0}/${BASE_NAME}.urls.db.LinkDiscard"
 
     #//////////////////////////////////////////////////////////////////////
     # 4. LinkWorthTrying, LinkNotWorthTrying
@@ -2170,8 +2198,8 @@ function fnFeedbackSubsystem() {
         LinkWorthTrying \
         LinkNotWorthTrying
 
-    fnAddDatetimeMarkAndAppend2Eof LinkWorthTrying "${DIR0}/${baseName}.urls.db.LinkWorthTrying"
-    fnAddDatetimeMarkAndAppend2Eof LinkNotWorthTrying "${DIR0}/${baseName}.urls.db.LinkNotWorthTrying"
+    fnAddDatetimeMarkAndAppend2Eof LinkWorthTrying "${DIR0}/${BASE_NAME}.urls.db.LinkWorthTrying"
+    fnAddDatetimeMarkAndAppend2Eof LinkNotWorthTrying "${DIR0}/${BASE_NAME}.urls.db.LinkNotWorthTrying"
 
     printf '%s\n' "${LinkWorthTrying[@]}" > "${fpathClashNodeSubcriNew}"
 }
